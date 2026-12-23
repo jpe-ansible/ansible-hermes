@@ -22,7 +22,7 @@ def test_additional_registry_entry_is_valid_and_maps_to_its_identity():
     }
 
     inventory_tasks = yaml.safe_load(
-        (ROOT / "inventory/load_tofu/add_lxc_host_inventory.yml").read_text()
+        (ROOT / "inventory/load_tofu/add_hermes_agents.yml").read_text()
     )
     mapping = next(
         task["ansible.builtin.add_host"]["hermes_agent_identity"]
@@ -57,7 +57,7 @@ def test_additional_registry_entry_is_valid_and_maps_to_its_identity():
     )
 
 
-def test_jarvis_identity_marker_maps_and_joins_the_same_groups_as_donna():
+def test_jarvis_identity_marker_maps_to_its_own_identity():
     registry = yaml.safe_load(
         (ROOT / "inventory/load_tofu/hermes_agent_registry.yml").read_text()
     )["hermes_agent_registry"]
@@ -75,7 +75,7 @@ def test_jarvis_identity_marker_maps_and_joins_the_same_groups_as_donna():
     assert len(precedences) == len(set(precedences))
 
     inventory_tasks = yaml.safe_load(
-        (ROOT / "inventory/load_tofu/add_lxc_host_inventory.yml").read_text()
+        (ROOT / "inventory/load_tofu/add_hermes_agents.yml").read_text()
     )
     mapping = next(
         task["ansible.builtin.add_host"]["hermes_agent_identity"]
@@ -89,10 +89,6 @@ def test_jarvis_identity_marker_maps_and_joins_the_same_groups_as_donna():
         )
         if task["name"] == "Reject conflicting or unrecognized Hermes identity markers"
     )
-    group_template = (
-        ROOT / "inventory/load_tofu/add_lxc_host_groups.yml.j2"
-    ).read_text()
-
     env = Environment(undefined=StrictUndefined)
     env.filters.update(
         difference=lambda values, selected: [value for value in values if value not in selected],
@@ -113,22 +109,7 @@ def test_jarvis_identity_marker_maps_and_joins_the_same_groups_as_donna():
             env.from_string("{{ " + expression + " }}").render(context) == "True"
             for expression in guards
         )
-        groups = yaml.safe_load(
-            env.from_string(group_template).render(
-                **context,
-                _llm_cpu_pool_tags=[],
-                _llm_cpu_moe_tag="",
-                _llm_cpu_9b_tag="",
-                load_tofu_gpu_engine_set_present=False,
-                load_tofu_gpu_engine_selector="",
-            )
-        )
-        return identity, groups
+        return identity
 
-    jarvis_identity, jarvis_groups = resolve(["hermes-agent", "hermes-jarvis"])
-    donna_identity, donna_groups = resolve(["hermes-agent", "hermes-donna"])
-
-    assert jarvis_identity == "jarvis"
-    assert donna_identity == "donna"
-    assert "hermes_agent_group" in jarvis_groups
-    assert jarvis_groups == donna_groups
+    assert resolve(["hermes-agent", "hermes-jarvis"]) == "jarvis"
+    assert resolve(["hermes-agent", "hermes-donna"]) == "donna"

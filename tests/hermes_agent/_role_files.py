@@ -20,6 +20,7 @@ import yaml
 
 from _collection_files import role_dir
 
+
 # Matches a whole-value Jinja list-concatenation, e.g.
 #   hermes_agent_direct_cron_jobs: "{{ hermes_agent_direct_cron_jobs_assistant
 #     + hermes_agent_direct_cron_jobs_legacy_v2 + hermes_agent_direct_cron_jobs_core }}"
@@ -81,7 +82,7 @@ def resolve_isolated(context: dict) -> dict:
     context.setdefault("hermes_agent_isolated", False)
     env = NativeEnvironment()
     env.filters["bool"] = bool
-    expression = role_defaults(Path(__file__).resolve().parents[2] / "roles/hermes_agent")["hermes_agent_is_isolated"]
+    expression = role_defaults(role_dir("hermes_agent"))["hermes_agent_is_isolated"]
     context["hermes_agent_is_isolated"] = env.from_string(expression).render(**context)
     return context
 
@@ -219,7 +220,7 @@ def walk_tagged_tasks(
             continue
         imported_role = task.get("ansible.builtin.import_role")
         if imported_role is not None:
-            if isinstance(imported_role, dict) and imported_role.get("name") == self_role:
+            if isinstance(imported_role, dict) and str(imported_role.get("name")).rpartition(".")[2] == self_role:
                 tasks_from = (imported_role.get("tasks_from") or "main") + ".yml"
                 walked.extend(walk_tagged_tasks(
                     yaml.safe_load((self_tasks_dir / tasks_from).read_text()) or [],

@@ -15,11 +15,11 @@ import jinja2
 import yaml
 
 from _group_vars import load_group_vars_all
-
+from _collection_files import role_dir
 REPO_ROOT = Path(__file__).resolve().parents[2]
-TEMPLATE_PATH = REPO_ROOT / "roles/hindsight_docker/templates/docker-compose.yml.j2"
+TEMPLATE_PATH = role_dir("hindsight_docker") / "templates/docker-compose.yml.j2"
 ROLE_DEFAULTS = yaml.safe_load(
-    (REPO_ROOT / "roles/hindsight_docker/defaults/main.yml").read_text()
+    (role_dir("hindsight_docker") / "defaults/main.yml").read_text()
 )
 INVENTORY_DEFAULTS = load_group_vars_all()
 

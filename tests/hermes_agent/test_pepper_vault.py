@@ -10,7 +10,10 @@ from _role_files import role_defaults
 from test_context_limits import _render
 from test_pepper_identity import resolve
 
-ROLE = Path(__file__).resolve().parents[2] / 'roles/hermes_agent'
+from _collection_files import role_dir
+
+
+ROLE = role_dir("hermes_agent")
 TOOLS = ['read_text_file', 'read_multiple_files', 'list_directory',
          'directory_tree', 'search_files', 'get_file_info']
 

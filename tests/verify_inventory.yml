@@ -1,0 +1,47 @@
+---
+# The loader gives each play its hosts, identities and values.
+#
+# Run (CI does): TOFU_INVENTORY_PATH="$PWD/tests/fixtures/inventory.json" \
+#   PROXMOX_SUBDOMAIN=apps.example.test ansible-playbook tests/verify_inventory.yml
+
+- name: Load the sample inventory
+  ansible.builtin.import_playbook: ../inventory/load_tofu.yml
+
+- name: Verify the guests and their groups
+  hosts: localhost
+  gather_facts: false
+  tasks:
+    - name: Require each guest in its groups and no other guest
+      ansible.builtin.assert:
+        that:
+          - groups['hermes_agent_group'] | sort == ['agent-a', 'agent-b', 'agent-c']
+          - groups['managed_secrets_group'] | sort == ['agent-a', 'agent-b', 'agent-c']
+          - groups['converge_wave_1_group'] == ['agent-a']
+          - groups['converge_manual_only_group'] == ['agent-b']
+          - groups['hermes_ui_group'] == ['ui-a']
+          - groups['hindsight_group'] == ['memory-a']
+          - "'gpu-a' not in groups['all']"
+          - hostvars['agent-a'].hermes_agent_identity == 'hermes'
+          - hostvars['agent-b'].hermes_agent_identity == 'donna'
+          - hostvars['agent-c'].hermes_agent_identity == 'helper'
+          - hostvars['agent-a'].ansible_connection == 'ssh'
+
+- name: Verify the values the agents read
+  hosts: hermes_agent_group
+  gather_facts: false
+  tasks:
+    - name: Load the model registry
+      ansible.builtin.import_tasks: ../playbooks/tasks/load_fabric_registry.yml
+
+    - name: Load the caller registry
+      ansible.builtin.import_tasks: ../playbooks/tasks/load_agent_callers.yml
+
+    - name: Require the registry, the callers and the GPU profiles
+      ansible.builtin.assert:
+        that:
+          - llm_router_registry_enabled | selectattr('route_group', 'defined')
+            | selectattr('route_group', 'equalto', hermes_brain_model) | list | length > 0
+          - llm_router_review_aliases.local | length > 0
+          - agent_callers_app_logins | length > 0
+          - llm_router_gpu_profiles_enabled | bool
+          - hostname == inventory_hostname

@@ -8,10 +8,10 @@ from jinja2.nativetypes import NativeEnvironment
 
 from _pepper_identity_shared import ROOT, ROLE
 from _role_files import role_defaults, resolve_isolated
-
+from _collection_files import role_dir
 
 def test_pepper_router_policy_and_profile_exclusion():
-    defaults = role_defaults(ROOT / 'roles/llm_router')
+    defaults = role_defaults(role_dir("llm_router"))
     targets = next(v for v in defaults.values() if isinstance(v, list) and any(
         isinstance(k, dict) and k.get('alias') == 'pepper' for k in v))
     key = next(k for k in targets if k.get('alias') == 'pepper')
@@ -26,7 +26,7 @@ def test_pepper_router_policy_and_profile_exclusion():
 
 
 def test_pepper_router_key_does_not_add_the_goal_judge_route():
-    defaults = role_defaults(ROOT / 'roles/llm_router')
+    defaults = role_defaults(role_dir("llm_router"))
     key = next(k for k in defaults['_llm_router_target_virtual_keys'] if k.get('alias') == 'pepper')
     env = NativeEnvironment(undefined=StrictUndefined)
     env.filters['unique'] = lambda values: list(dict.fromkeys(values))

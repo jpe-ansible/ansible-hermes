@@ -8,6 +8,9 @@ import yaml
 from jinja2 import StrictUndefined
 from jinja2.nativetypes import NativeEnvironment
 
+from _collection_files import role_dir
+
+
 ROOT = Path(__file__).resolve().parents[2]
 
 
@@ -125,7 +128,7 @@ def test_rollout_tag_gate_tracks_the_runtime_entry_points():
     roster = (ROOT / 'inventory/group_vars/all/openbao_secrets/11-roster-domains.yml').read_text()
     agents = yaml.safe_load((ROOT / 'playbooks/agents.yml').read_text())
     component_tags = set(agents[0]['tags'])
-    for task in yaml.safe_load((ROOT / 'roles/hermes_agent/tasks/main.yml').read_text()):
+    for task in yaml.safe_load((role_dir("hermes_agent") / "tasks/main.yml").read_text()):
         tags = task.get('tags', [])
         if isinstance(tags, str):
             tags = [tags]

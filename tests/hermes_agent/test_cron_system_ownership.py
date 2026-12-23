@@ -9,10 +9,13 @@ from jinja2 import Environment
 import yaml
 
 from _role_files import include_file, role_defaults, role_tasks_text
-from test_community_reflection import configured_community_reflection_identities
+from _community_reflection_shared import configured_community_reflection_identities
+
+from _collection_files import role_dir
+
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-ROLE = REPO_ROOT / "roles" / "hermes_agent"
+ROLE = role_dir("hermes_agent")
 DEFAULTS = role_defaults(ROLE)
 SPLUNK_JOBS = {
     "ansible-code-repeat-changes",

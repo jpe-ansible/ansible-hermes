@@ -5,8 +5,11 @@ from pathlib import Path
 import yaml
 from jinja2.nativetypes import NativeEnvironment
 
+from _collection_files import role_dir
+
+
 ROOT = Path(__file__).resolve().parents[2]
-ROLE = ROOT / 'roles/hermes_agent'
+ROLE = role_dir("hermes_agent")
 
 
 def test_proxy_hostnames_follow_the_posture():

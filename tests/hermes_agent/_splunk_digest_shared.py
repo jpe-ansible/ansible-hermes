@@ -11,8 +11,11 @@ import tempfile
 import types
 from pathlib import Path
 
+from _collection_files import role_dir
+
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
-TEMPLATE_PATH = REPO_ROOT / "roles/hermes_agent/templates/splunk-digest.py.j2"
+TEMPLATE_PATH = role_dir("hermes_agent") / "templates/splunk-digest.py.j2"
 TEMPLATE = TEMPLATE_PATH.read_text()
 
 STATE_DIR = tempfile.mkdtemp(prefix="splunk-digest-selfcheck-")

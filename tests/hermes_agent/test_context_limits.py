@@ -10,9 +10,12 @@ from jinja2 import Environment, FileSystemLoader
 from _role_files import role_defaults, role_tasks, resolve_isolated
 from test_profile_contract import _RENDER_CONTEXT, _group_vars_all
 
+from _collection_files import role_dir
+
+
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-ROLE_ROOT = REPO_ROOT / "roles" / "hermes_agent"
+ROLE_ROOT = role_dir("hermes_agent")
 TEMPLATES = (
     "config.yaml.j2",
     "config-profile.yaml.j2",

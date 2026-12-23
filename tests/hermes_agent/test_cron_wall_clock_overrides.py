@@ -15,9 +15,9 @@ from _cron_pool_ceiling_shared import (
     wall_timeout_seconds,
 )
 from _role_files import role_tasks, template_text
+from _collection_files import role_dir
 
-
-ROLE_ROOT = Path(__file__).resolve().parents[2] / "roles" / "hermes_agent"
+ROLE_ROOT = role_dir("hermes_agent")
 OVERRIDE_TASK = "Validate per-job aggregate cron wall-clock overrides"
 
 
@@ -72,7 +72,7 @@ def test_per_job_validation_rejects_a_limit_at_the_router_ceiling() -> None:
         if "ai_router_request_timeout_seconds" in expression
     )
     environment = Environment(autoescape=False)
-    environment.filters["cron_min_gap_minutes"] = cron_min_gap_minutes
+    environment.filters["jacobpevans.hermes.cron_min_gap_minutes"] = cron_min_gap_minutes
     valid = environment.compile_expression(router_bound)
 
     router_timeout = router_request_timeout_seconds()

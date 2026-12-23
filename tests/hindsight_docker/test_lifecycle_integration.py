@@ -8,19 +8,22 @@ import subprocess
 
 import pytest
 import yaml
+from ansible import constants
+
+from _collection_files import role_dir
 
 
 ROOT = Path(__file__).resolve().parents[2]
-DEFAULTS = yaml.safe_load((ROOT / "roles/hindsight_docker/defaults/main.yml").read_text())
+DEFAULTS = yaml.safe_load((role_dir("hindsight_docker") / "defaults/main.yml").read_text())
 IMAGE = DEFAULTS["hindsight_docker_image"]
 
 
 @pytest.fixture
 def lifecycle(tmp_path: Path):
-    roles = tmp_path / "roles"
-    backend = roles / "hindsight_docker"
-    dr = roles / "hindsight_bank_dr"
-    router = roles / "llm_router"
+    namespace = tmp_path / "ansible_collections/jacobpevans"
+    backend = namespace / "hermes/roles/hindsight_docker"
+    dr = namespace / "hermes/roles/hindsight_bank_dr"
+    router = namespace / "llm_router/roles/llm_router"
     for role in (backend, dr, router):
         (role / "tasks").mkdir(parents=True)
         (role / "defaults").mkdir()
@@ -31,7 +34,7 @@ def lifecycle(tmp_path: Path):
     (dr / "defaults/main.yml").write_text(yaml.safe_dump({
         "hindsight_bank_dr_jobs": ["hindsight-bank-export", "hindsight-bank-dr-drill"],
     }))
-    preflight = ROOT / "roles/hindsight_docker/tasks/maintenance_preflight.yml"
+    preflight = role_dir("hindsight_docker") / "tasks/maintenance_preflight.yml"
     (backend / "tasks/maintenance_preflight.yml").write_text(yaml.safe_dump([
         {"ansible.builtin.import_tasks": str(preflight)},
     ]))
@@ -47,7 +50,7 @@ def lifecycle(tmp_path: Path):
         "- ansible.builtin.set_fact:\n"
         "    ansible_connection: ssh\n    ansible_host: 127.0.0.1\n    ansible_port: 1\n"
         "  when: fixture_disconnect | default(false) | bool and inventory_hostname == 'h1'\n"
-        f"- ansible.builtin.include_tasks: {ROOT / 'roles/hindsight_bank_dr/tasks/stop.yml'}\n"
+        f"- ansible.builtin.include_tasks: {role_dir('hindsight_bank_dr') / 'tasks/stop.yml'}\n"
         "  when: fixture_real_dr | default(false) | bool\n"
         "- ansible.builtin.ping:\n"
         "  when: not (fixture_real_dr | default(false) | bool)\n"
@@ -74,7 +77,7 @@ def lifecycle(tmp_path: Path):
         "h1": {"ansible_connection": "local", "ansible_become": False},
         "h2": {"ansible_connection": "local", "ansible_become": False},
     }}}}}))
-    env = {**os.environ, "ANSIBLE_ROLES_PATH": str(roles), "ANSIBLE_LOCAL_TEMP": str(tmp_path / "local"),
+    env = {**os.environ, "ANSIBLE_COLLECTIONS_PATH": f"{tmp_path}:{os.pathsep.join(constants.COLLECTIONS_PATHS)}", "ANSIBLE_LOCAL_TEMP": str(tmp_path / "local"),
            "ANSIBLE_HOST_KEY_CHECKING": "False", "ANSIBLE_NOCOLOR": "1"}
 
     def run(*args: str):

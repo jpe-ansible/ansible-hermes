@@ -11,9 +11,9 @@ import yaml
 
 from _group_vars import load_group_vars_all
 from _compose_render import env_line, render
-
+from _collection_files import role_dir
 REPO_ROOT = Path(__file__).resolve().parents[2]
-TEMPLATE_PATH = REPO_ROOT / "roles/hindsight_docker/templates/docker-compose.yml.j2"
+TEMPLATE_PATH = role_dir("hindsight_docker") / "templates/docker-compose.yml.j2"
 LIVE_FIXTURE = REPO_ROOT / "tests/hindsight_docker/fixtures/live-retain-observations.json"
 
 
@@ -95,11 +95,11 @@ def test_retain_limits_cover_real_target_observations() -> None:
     assert worker_retries > 0 and worker_backoff > 0
     assert wall_timeout >= task_attempt_budget
 
-    key_file = REPO_ROOT / "roles/llm_router/defaults/main/56-static-virtual-keys.yml"
+    key_file = role_dir("llm_router") / "defaults/main/56-static-virtual-keys.yml"
     keys = yaml.safe_load(key_file.read_text())["_llm_router_static_virtual_keys_core"]
     hindsight_key = next(key for key in keys if key["alias"] == "hindsight")
     observed_peak = sum(replica["peak_model_calls_per_minute"] for replica in replicas)
-    defaults = yaml.safe_load((REPO_ROOT / "roles/hindsight_docker/defaults/main.yml").read_text())
+    defaults = yaml.safe_load((role_dir("hindsight_docker") / "defaults/main.yml").read_text())
     per_replica_parallelism = int(defaults["hindsight_docker_retain_llm_max_concurrent"])
     assert all(int(replica["retain_max_concurrent"]) == per_replica_parallelism for replica in replicas)
     assert hindsight_key["rpm_limit"] == per_replica_parallelism * len(replicas) * 60
@@ -125,7 +125,7 @@ def test_defaults_carry_no_master_key_fallback() -> None:
     # per-caller key (or the HINDSIGHT_LLM_API_KEY env override) and fail
     # loudly via `mandatory()` when neither is set -- never fall through to
     # the shared router credential.
-    defaults = (REPO_ROOT / "roles/hindsight_docker/defaults/main.yml").read_text()
+    defaults = (role_dir("hindsight_docker") / "defaults/main.yml").read_text()
     assert "ai_orchestration_model_api_key" not in defaults
     assert "hindsight_docker_llm_api_key" in defaults
     assert "mandatory(" in defaults

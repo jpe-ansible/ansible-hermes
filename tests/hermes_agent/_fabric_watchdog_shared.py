@@ -20,9 +20,12 @@ import types
 from datetime import datetime, timezone
 from pathlib import Path
 
+from _collection_files import role_dir
+
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
-TEMPLATE_PATH = REPO_ROOT / "roles/fabric_watchdog/templates/cron-success-watchdog.py.j2"
-DEFAULTS = (REPO_ROOT / "roles/fabric_watchdog/defaults/main.yml").read_text()
+TEMPLATE_PATH = role_dir("fabric_watchdog") / "templates/cron-success-watchdog.py.j2"
+DEFAULTS = (role_dir("fabric_watchdog") / "defaults/main.yml").read_text()
 
 TMP = Path(tempfile.mkdtemp(prefix="cron-success-watchdog-selfcheck-"))
 # The default scheduler root, laid out as the guest lays it out: the store sits

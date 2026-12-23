@@ -8,9 +8,9 @@ import yaml
 from jinja2 import Environment
 
 from test_profile_contract import ROLE_ROOT, _RENDER_CONTEXT, _defaults, _jinja_env
-from test_profile_env_parity import _context as _env_context
-from test_profile_env_parity import _jinja_env as _env_jinja_env
-from test_profile_env_parity import _env_values
+from _profile_env_shared import _context as _env_context
+from _profile_env_shared import _jinja_env as _env_jinja_env
+from _profile_env_shared import _env_values
 
 
 ROSTER = {"splunk": "example-agent", "cribl": "example-agent"}
@@ -72,7 +72,7 @@ def _splunk_url(identity: str, owner_map: dict[str, str]) -> str:
 
 def _splunk_token(identity: str, owner_map: dict[str, str]) -> str:
     group_vars = yaml.safe_load(
-        (ROLE_ROOT.parents[1] / "inventory/group_vars/hermes_agent_group/00-agent-settings.yml").read_text()
+        (Path(__file__).resolve().parents[2] / "inventory/group_vars/hermes_agent_group/00-agent-settings.yml").read_text()
     )
     return _render_setting(
         group_vars["hermes_agent_splunk_mcp_token"],

@@ -14,9 +14,12 @@ import tempfile
 import types
 from pathlib import Path
 
+from _collection_files import role_dir
+
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
-TEMPLATE_PATH = REPO_ROOT / "roles/hermes_agent/templates/kanban-digest.py.j2"
-DEFAULTS_PATH = REPO_ROOT / "roles" / "hermes_agent"
+TEMPLATE_PATH = role_dir("hermes_agent") / "templates/kanban-digest.py.j2"
+DEFAULTS_PATH = role_dir("hermes_agent")
 
 TMP = Path(tempfile.mkdtemp(prefix="kanban-digest-selfcheck-"))
 # Stand-ins for the values Ansible renders from defaults/main.yml.

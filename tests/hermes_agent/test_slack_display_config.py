@@ -9,7 +9,10 @@ from jinja2.nativetypes import NativeEnvironment
 from _role_files import role_defaults
 from test_context_limits import _render
 
-ROLE = Path(__file__).resolve().parents[2] / "roles" / "hermes_agent"
+from _collection_files import role_dir
+
+
+ROLE = role_dir("hermes_agent")
 TASKS = ROLE / "tasks" / "managed_config.yml"
 
 

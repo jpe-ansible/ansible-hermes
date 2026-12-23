@@ -26,7 +26,6 @@ from pathlib import Path
 
 import yaml
 
-from _collection_files import role_dir
 from _role_files import (
     _task_items,
     include_file,
@@ -36,8 +35,10 @@ from _role_files import (
     walk_tagged_tasks,
 )
 
+from _collection_files import role_dir
+
 REPO = Path(__file__).resolve().parents[2]
-ROLE = REPO / "roles" / "hermes_agent"
+ROLE = role_dir("hermes_agent")
 TASKS = ROLE / "tasks"
 PLAYBOOK = REPO / "playbooks" / "agents.yml"
 # The component tags every include in tasks/main.yml declares statically

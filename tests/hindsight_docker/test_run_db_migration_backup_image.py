@@ -7,8 +7,11 @@ import jinja2
 import pytest
 import yaml
 
+from _collection_files import role_dir
+
+
 ROOT = Path(__file__).resolve().parents[2]
-ROLE = ROOT / "roles/hindsight_docker"
+ROLE = role_dir("hindsight_docker")
 
 
 def _block():

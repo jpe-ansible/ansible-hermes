@@ -8,6 +8,7 @@ from typing import Any
 
 import yaml
 from jinja2 import Environment
+from _collection_files import role_dir
 from test_profile_contract import ROLE_ROOT, _defaults, _jinja_env, _profiles
 
 SOUL_BASE = "Verified shared base."
@@ -191,13 +192,11 @@ def test_mcp_tier_app_doc_is_appended_once_after_addendum(tmp_path: Path) -> Non
 
 
 def test_app_doc_without_frontmatter_is_appended_whole(tmp_path: Path) -> None:
-    role_path = tmp_path / "hermes_agent"
-    role_path.mkdir()
     llm_router = tmp_path / "llm_router"
     (llm_router / "defaults" / "main").mkdir(parents=True)
     (llm_router / "files" / "app-agents").mkdir(parents=True)
     shutil.copy(
-        ROLE_ROOT.parent / "llm_router" / "defaults" / "main" / "81-app-agents.yml",
+        role_dir("llm_router") / "defaults" / "main" / "81-app-agents.yml",
         llm_router / "defaults" / "main" / "81-app-agents.yml",
     )
     (llm_router / "files" / "app-agents" / "vikunja.md").write_text(
@@ -212,7 +211,7 @@ def test_app_doc_without_frontmatter_is_appended_whole(tmp_path: Path) -> None:
     )
     template = env.from_string((ROLE_ROOT / "templates" / "soul-app-docs.md.j2").read_text())
 
-    rendered = template.render(item={"mcp": ["vikunja_write"]}, role_path=str(role_path))
+    rendered = template.render(item={"mcp": ["vikunja_write"]}, hermes_agent_llm_router_role_dir=str(llm_router))
 
     assert rendered == "\n\n## Plain doc\n\nNo frontmatter here."
 
@@ -259,6 +258,7 @@ def _soul_context(profile: dict[str, Any], bundle_path: Path, extra: dict[str, A
         **_defaults(),
         "item": profile,
         "role_path": str(ROLE_ROOT),
+        "hermes_agent_llm_router_role_dir": str(role_dir("llm_router")),
         "hermes_agent_bundle_path": str(bundle_path),
         "hermes_agent_soul_base": SOUL_BASE,
         "hermes_agent_kanban_eligible_label": _defaults()[

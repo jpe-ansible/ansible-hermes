@@ -9,9 +9,12 @@ import yaml
 from jinja2 import Environment
 from jinja2.nativetypes import NativeEnvironment
 
+from _collection_files import role_dir
+
+
 ROOT = Path(__file__).resolve().parents[2]
-TASKS = ROOT / "roles/hermes_agent/tasks/verify_browser_use.yml"
-DEFAULTS = ROOT / "roles/hermes_agent/defaults/main/180-verify-and-watchdog.yml"
+TASKS = role_dir("hermes_agent") / "tasks/verify_browser_use.yml"
+DEFAULTS = role_dir("hermes_agent") / "defaults/main/180-verify-and-watchdog.yml"
 GROUP = ROOT / "inventory/group_vars/hermes_agent_group/95-isolated.yml"
 PROBE = "Gate — Browser Use reads its verification page"
 

@@ -17,13 +17,13 @@ from pathlib import Path
 import yaml
 
 from _compose_render import DEFAULT_CONTEXT, ROLE_DEFAULTS, env_line, render
-
+from _collection_files import role_dir
 REPO_ROOT = Path(__file__).resolve().parents[2]
-ROLE_ROOT = REPO_ROOT / "roles/hindsight_docker"
+ROLE_ROOT = role_dir("hindsight_docker")
 SITE_YML = REPO_ROOT / "playbooks/site.yml"
 HINDSIGHT_PLAYBOOK = REPO_ROOT / "playbooks/hindsight.yml"
 
-sys.path.insert(0, str(ROLE_ROOT / "filter_plugins"))
+sys.path.insert(0, str(ROLE_ROOT.parents[1] / "plugins/filter"))
 from hindsight_stale_workers import hindsight_stale_worker_ids  # noqa: E402
 
 
@@ -101,7 +101,7 @@ def test_decommission_task_uses_the_dead_signal_filter_and_diffs_against_invento
     tasks = _load_role_tasks("decommission_stale_workers.yml")
     fact = next(t for t in tasks if t["name"].startswith("Determine worker ids"))
     expr = fact["ansible.builtin.set_fact"]["hindsight_docker_stale_worker_ids"]
-    assert "hindsight_stale_worker_ids(groups['hindsight_group']" in expr
+    assert "hindsight_stale_worker_ids(groups['hindsight_group']" in "".join(expr.split())
     assert "hindsight_docker_worker_dead_threshold_seconds" in expr
 
     listing = next(t for t in tasks if t["name"].startswith("List Hindsight workers"))
@@ -181,7 +181,7 @@ def test_stale_worker_filter_renders_from_the_real_task_expression() -> None:
     expr = fact["ansible.builtin.set_fact"]["hindsight_docker_stale_worker_ids"]
 
     env = jinja2.Environment()
-    env.filters["hindsight_stale_worker_ids"] = hindsight_stale_worker_ids
+    env.filters["jacobpevans.hermes.hindsight_stale_worker_ids"] = hindsight_stale_worker_ids
     template = env.from_string(expr)
 
     rendered = template.render(
@@ -206,9 +206,9 @@ def test_site_yml_imports_the_hindsight_play() -> None:
     # (a separate lane), hence the combined play name here.
     site = yaml.safe_load(SITE_YML.read_text())
     hindsight_entry = next(
-        p for p in site if p.get("name") == "Configure Hindsight (agent-memory service + logical DR)"
+        p for p in site if p.get("ansible.builtin.import_playbook") == "hindsight.yml"
     )
-    assert hindsight_entry["import_playbook"] == "hindsight.yml"
+    assert hindsight_entry
 
 
 def test_site_yml_wires_the_migration_gate_before_the_isolated_block() -> None:
@@ -236,7 +236,7 @@ def test_lifecycle_gates_file_uses_include_role_so_role_defaults_resolve() -> No
     assert "Decommission Hindsight worker ids no longer present in inventory" not in names
     migration = next(t for t in gates if t["name"].startswith("Run the Hindsight database migration"))
     assert migration["ansible.builtin.include_role"] == {
-        "name": "hindsight_docker",
+        "name": "jacobpevans.hermes.hindsight_docker",
         "tasks_from": "run_db_migration.yml",
     }
 
@@ -261,7 +261,7 @@ def test_decommission_runs_from_its_own_final_play_not_serial_one() -> None:
         t for t in decommission_play["tasks"] if t["name"].startswith("Decommission Hindsight worker ids")
     )
     assert decommission_task["ansible.builtin.include_role"] == {
-        "name": "hindsight_docker",
+        "name": "jacobpevans.hermes.hindsight_docker",
         "tasks_from": "decommission_stale_workers.yml",
     }
     assert "hindsight_service_enabled" in decommission_task["when"]

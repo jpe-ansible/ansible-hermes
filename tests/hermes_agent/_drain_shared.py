@@ -26,8 +26,8 @@ import pytest
 from jinja2 import Environment
 
 from _role_files import role_defaults
-
-ROLE = Path(__file__).resolve().parents[2] / "roles" / "hermes_agent"
+from _collection_files import role_dir
+ROLE = role_dir("hermes_agent")
 TEMPLATE = ROLE / "templates" / "hermes-cron-drain-restart.py.j2"
 
 DEFAULTS = role_defaults(ROLE)
