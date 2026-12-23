@@ -80,7 +80,7 @@
           tags: always
         - name: Include hermes_agent role
           ansible.builtin.import_role:
-            name: hermes_agent
+            name: jacobpevans.hermes.hermes_agent
           when: >-
             hermes_agent_identity | default('') != 'pepper'
             or openbao_secrets_agent_runtime_selected | bool
@@ -91,7 +91,7 @@
         # watchdog; an untagged run is unchanged.
         - name: Include fabric_watchdog role
           ansible.builtin.include_role:
-            name: fabric_watchdog
+            name: jacobpevans.hermes.fabric_watchdog
             apply:
               tags:
                 - fabric_watchdog
@@ -133,85 +133,9 @@
           ansible.builtin.include_tasks: tasks/gather_facts.yml
         - name: Include hermes_ui_docker role
           ansible.builtin.include_role:
-            name: hermes_ui_docker
+            name: jacobpevans.hermes.hermes_ui_docker
       rescue:
         - name: Record isolated failure and continue
           ansible.builtin.include_tasks: tasks/record_isolated_failure.yml
           vars:
             _isolated_play_name: hermes_ui_docker
-
-# =============================================================================
-# Phase 3c: herdr — the agent multiplexer the coding CLIs run inside.
-#
-# Two NixOS guests, unlike everything else in this repo. The rule that nix
-# runs on the CONTROLLER and never on the guest still holds: these roles
-# install nothing, they call the shared nixos_deploy role, which runs
-# `nixos-rebuild --target-host` here and copies the closure over. Ansible stays
-# the orchestrator; nix-ai's flake stays the config.
-#
-# Two, not three: the Slack bridge is a herdr PLUGIN. It reads the runtime's
-# control socket directly, and its advantage over the dashboard is "no tunnel,
-# no relay" — true only while it is local to the server it watches. So it runs
-# as a companion unit on the runtime guest, wired by nix-ai's
-# services.herdr.hail and fed by herdr_server. Giving it a guest of its own is
-# what made a socket forward look necessary.
-#
-# Ordering. herdr_group converges FIRST and in its own play: the relay drives
-# the runtime over HERDR_REMOTES and asserts at converge time that a
-# herdr_group host exists. Converging it against a runtime that is not up yet
-# leaves a dashboard connected to nothing, which reports as a quiet fleet
-# rather than an error — the failure mode that assert exists to make loud.
-#
-# Single-node, so deliberately NO serial/max_fail_percentage/pool_member_gate:
-# per AGENTS.md the gate turns a down host into a silent skip, which is the
-# wrong trade for a one-member group. Adopt it in the same change that adds a
-# second runtime, alongside the ha_affinity_group in the tofu desired state.
-# =============================================================================
-
-- name: Configure the herdr runtime
-  hosts: herdr_group
-  become: true
-  gather_facts: false
-  tags:
-    - herdr_server
-    - herdr
-    - agent
-    - ai
-  # NixOS guest: interpreter from the system profile.
-  vars:
-    ansible_python_interpreter: /run/current-system/sw/bin/python3
-  tasks:
-    - name: Converge herdr_server (isolated — failure does not abort downstream plays)
-      block:
-        - name: Include herdr_server role
-          ansible.builtin.include_role:
-            name: herdr_server
-      rescue:
-        - name: Record isolated failure and continue
-          ansible.builtin.include_tasks: tasks/record_isolated_failure.yml
-          vars:
-            _isolated_play_name: herdr_server
-
-- name: Configure the herdr web dashboard
-  hosts: herdr_ui_group
-  become: true
-  gather_facts: false
-  tags:
-    - herdr_remote
-    - herdr
-    - agent
-    - ai
-  # NixOS guest: interpreter from the system profile.
-  vars:
-    ansible_python_interpreter: /run/current-system/sw/bin/python3
-  tasks:
-    - name: Converge herdr_remote (isolated — failure does not abort downstream plays)
-      block:
-        - name: Include herdr_remote role
-          ansible.builtin.include_role:
-            name: herdr_remote
-      rescue:
-        - name: Record isolated failure and continue
-          ansible.builtin.include_tasks: tasks/record_isolated_failure.yml
-          vars:
-            _isolated_play_name: herdr_remote

@@ -1,0 +1,49 @@
+---
+# Ansible collections required by this repository.
+collections:
+  # Shared inventory resolution, secret reading, model catalog and caller registry.
+  - name: https://github.com/jpe-ansible/homelab-contracts.git#/ansible/
+    type: git
+    version: v5
+
+  # The roles this repository deploys.
+  - name: https://github.com/jpe-ansible/ansible-collection-hermes.git
+    type: git
+    version: v0
+
+  # The Hermes runtime installer and its systemd units.
+  - name: https://github.com/jpe-ansible/ansible-ai-agents.git
+    type: git
+    version: v1
+
+  # The model registry's projection and the documents of the app agents.
+  - name: https://github.com/jpe-ansible/ansible-collection-llm-router.git
+    type: git
+    version: v0
+
+  # The serving profiles the model registry refers to.
+  - name: https://github.com/jpe-ansible/ansible-collection-llm-serving.git
+    type: git
+    version: v0
+
+  # The Docker role the web UI and Hindsight depend on.
+  - name: https://github.com/jpe-ansible/ansible-collection-platform.git
+    type: git
+    version: v0
+
+  - name: community.docker
+    version: "5.4.2"
+
+  # Shared inventory resolution uses S3 and secret-store lookups.
+  - name: amazon.aws
+    version: "12.2.0"
+  - name: community.hashi_vault
+    version: "7.1.0"
+
+  # The connection to a container that does not answer over ssh.
+  - name: community.proxmox
+    version: "2.1.0"
+  - name: community.general
+    version: "13.5.2"
+  - name: ansible.posix
+    version: "2.2.2"

@@ -22,7 +22,7 @@
   tasks:
     - name: Validate the target and fleet before maintenance changes
       ansible.builtin.include_role:
-        name: hindsight_docker
+        name: jacobpevans.hermes.hindsight_docker
         tasks_from: maintenance_preflight.yml
       when: hindsight_docker_migration_approved_image | default('') | length > 0
 
@@ -45,7 +45,7 @@
 
     - name: Stage the approved Hindsight image on every member before stopping services
       ansible.builtin.include_role:
-        name: hindsight_docker
+        name: jacobpevans.hermes.hindsight_docker
         tasks_from: maintenance_stage_image.yml
       when: hindsight_docker_migration_approved_image | default('') | length > 0
 
@@ -55,7 +55,7 @@
       block:
         - name: Stop existing DR units
           ansible.builtin.include_role:
-            name: hindsight_bank_dr
+            name: jacobpevans.hermes.hindsight_bank_dr
             tasks_from: stop.yml
 
     - name: Probe every member after stopping DR jobs
@@ -81,7 +81,7 @@
       block:
         - name: Stop and verify the managed replica
           ansible.builtin.include_role:
-            name: hindsight_docker
+            name: jacobpevans.hermes.hindsight_docker
             tasks_from: contain.yml
 
     - name: Probe every member after stopping replicas
@@ -143,7 +143,7 @@
       block:
         - name: Stop DR timers and active jobs
           ansible.builtin.include_role:
-            name: hindsight_bank_dr
+            name: jacobpevans.hermes.hindsight_bank_dr
             tasks_from: stop.yml
       rescue:
         - name: Record DR containment failure
@@ -161,7 +161,7 @@
       block:
         - name: Stop the managed replica
           ansible.builtin.include_role:
-            name: hindsight_docker
+            name: jacobpevans.hermes.hindsight_docker
             tasks_from: contain.yml
       rescue:
         - name: Record backend containment failure
@@ -224,7 +224,7 @@
       block:
         - name: Include hindsight_docker role
           ansible.builtin.include_role:
-            name: hindsight_docker
+            name: jacobpevans.hermes.hindsight_docker
       rescue:
         - name: Record isolated failure and continue
           ansible.builtin.include_tasks: tasks/record_isolated_failure.yml
@@ -247,7 +247,7 @@
   tasks:
     - name: Decommission Hindsight worker ids no longer present in inventory
       ansible.builtin.include_role:
-        name: hindsight_docker
+        name: jacobpevans.hermes.hindsight_docker
         tasks_from: decommission_stale_workers.yml
       when: hindsight_service_enabled | default(false) | bool
 
@@ -290,7 +290,7 @@
       block:
         - name: Include hindsight_bank_dr role
           ansible.builtin.include_role:
-            name: hindsight_bank_dr
+            name: jacobpevans.hermes.hindsight_bank_dr
       rescue:
         - name: Record isolated failure and continue
           ansible.builtin.include_tasks: tasks/record_isolated_failure.yml

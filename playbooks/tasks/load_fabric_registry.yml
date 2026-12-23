@@ -1,15 +1,24 @@
 ---
-# Loads llm_router's registry defaults into a play that is not llm_router's
-# own (llm-serving.yml) — see roles/llm_router/tasks/registry.yml for why
-# this exact include_role/tasks_from/public shape is the one path every
-# consumer (fabric_watchdog, the llm_vllm_group llama.cpp play, this file's
-# callers) uses rather than hand-rolling the registry path. Import from
-# `pre_tasks` in any play whose defaults resolve an llm_router selector:
-#
-#   pre_tasks:
-#     - ansible.builtin.import_tasks: tasks/load_fabric_registry.yml
+# The model registry belongs to ansible-llm. Read-only; the checkout is on the controller.
+- name: Check out the model registry
+  ansible.builtin.git:
+    repo: https://github.com/jpe-ansible/ansible-llm.git
+    dest: "{{ playbook_dir | dirname }}/.ansible/ansible-llm"
+    version: main
+    depth: 1
+  delegate_to: localhost
+  become: false
+  run_once: true
+  check_mode: false
+  changed_when: false
+  vars:
+    ansible_become: false
+
 - name: Load the fabric model registry
   ansible.builtin.include_role:
-    name: llm_router
+    name: jacobpevans.llm_router.llm_router
     tasks_from: registry.yml
     public: true
+  vars:
+    # The router reads the model artifacts through the serving role.
+    llm_gpu_serving_registry_dir: "{{ llm_router_registry_dir }}"

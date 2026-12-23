@@ -22,7 +22,7 @@ ai_telemetry_labels:
 
 # Resolve the serving identity from published inventory constants, then the
 # environment override. No host or address fallback is supplied. Missing
-# identity is asserted by roles/llm_router/tasks/assert-serving-identity.yml.
+# identity is asserted by llm_router/tasks/assert-serving-identity.yml.
 llm_large_serving_host: >-
   {{ ((tofu_data.constants.serving | default({})).host | default('', true))
      or (lookup('env', 'LLM_LARGE_RUNNER_HOST') | split('.') | first) }}
@@ -30,7 +30,7 @@ llm_large_serving_ip: >-
   {{ ((tofu_data.constants.serving | default({})).ip | default('', true))
      or lookup('env', 'LLM_LARGE_RUNNER_IP') }}
 # Which authority supplied the two values above, for the converge-time notice
-# in roles/llm_router/tasks/assert-serving-identity.yml. "constants" is the
+# in llm_router/tasks/assert-serving-identity.yml. "constants" is the
 # destination state; "environment" is the operator override and the supply path
 # while the published artifact predates tofu-proxmox#827; "unset" fails the
 # assert.
@@ -84,7 +84,7 @@ hindsight_service_enabled: >-
 # canonical one) belongs on the cheap tier, because the deliberate model buys
 # nothing there and takes a slot the real work wants; and no timeout may be
 # widened without a measurement (see the judge timeout in
-# roles/hermes_agent/defaults/main/60-kanban-dispatcher.yml). Deliberate where
+# hermes_agent/defaults/main/60-kanban-dispatcher.yml). Deliberate where
 # it pays, cheap where it does not.
 #
 # AI serving timeout chain (client-is-decider). Each OUTER layer must OUTLIVE the
@@ -96,7 +96,7 @@ hindsight_service_enabled: >-
 # The two in-repo layers are named ONCE here (not as bare literals in each role)
 # so the ordering invariant is a single source of truth AND the hermes_agent
 # Layer-1 assert can verify `read < router` across two roles that never share a
-# play — see roles/hermes_agent/tasks/assert.yml. Consumers:
+# play — see hermes_agent/tasks/assert.yml. Consumers:
 # hermes_agent_stream_read_timeout and llm_router_request_timeout_seconds resolve
 # to these, so the rendered configs stay byte-identical to the prior literals.
 ai_stream_read_timeout_seconds: 1800
@@ -111,18 +111,17 @@ ai_tier_2_client_timeout_seconds: >-
 # Router minimum backoff before a retry. Named here for the same reason as
 # the two above: the brain watchdog's probe deadline must OUTLIVE one backoff
 # or no retry can complete inside a probe, and that assert lives in
-# roles/hermes_agent while the value is consumed by roles/llm_router — two
+# hermes_agent while the value is consumed by llm_router — two
 # roles that never share a play. Consumer: llm_router_retry_after_seconds.
 #
-# 2, was 40 (2026-09-19 admission rule, roles/llm_router 40-routing.yml): a
-# 429 is no longer retried on the same rung at all, so this is only the
-# backoff before the single timeout retry the router may make, and the whole
-# wait on a busy rung is bounded by llm_router_admission_budget_seconds (15).
+# The router does not retry a 429 on the same rung, so this is only the
+# backoff before its single timeout retry. The whole wait on a busy rung is
+# bounded by llm_router_admission_budget_seconds (15).
 ai_router_retry_after_seconds: 2
 
 # The ingress's response-header timeout in front of the router — the same
 # figure ansible-proxmox-apps declares as traefik_backend_response_header_timeout
-# (120s). Mirrored here, not read across repos, so roles/llm_router can hold
+# (120s). Mirrored here, not read across repos, so llm_router can hold
 # every local rung's first-byte bound BELOW it: a bound at or above this makes
 # the caller see the ingress's 504 before the router's fallback can fire.
 # Change both together.
@@ -193,17 +192,14 @@ hermes_agent_homeassistant_token_bao_enabled: true
 # and is published to every host via the same tofu_data.constants channel
 # every other pipeline_constants family already uses (dryvist.homelab.
 # inventory_resolve, see inventory/load_tofu.yml). This value is a DERIVATION,
-# not a second definition — it was previously a bare literal kept "in sync by
-# convention" with nix-ai's programs.mlx.proxy.concurrencyLimit (set per-host
-# in dryvist/nix-darwin's lib/hosts/mac-studio.nix serveConcurrency), which
-# drifted silently by design. nix-darwin's flake evaluation is hermetic (no
-# network access at build time) so it cannot derive from tofu_data the same
-# way; instead its CI runs a parity check
+# not a second definition. nix-darwin's flake evaluation is hermetic (no
+# network access at build time), so it cannot derive from tofu_data the same
+# way; its CI runs a parity check
 # (.github/workflows/_llm-concurrency-parity.yml) against this repo's
 # published constant and fails the build on drift. The serving tier admits
 # this many in-flight requests per model and 429s the rest (the 429s are
 # absorbed by llm_router's rate-limit retry policy, not this repo's concern).
-# Consumer: ollama_num_parallel (roles/ollama/defaults/main.yml). Agent
+# Consumer: ollama_num_parallel (ollama/defaults/main.yml). Agent
 # admission caps are independent of serving slots; see
 # ai_agent_default_concurrency below.
 # ROLLOUT WINDOW (remove the fallback once the artifact carries it). Ansible
@@ -215,14 +211,14 @@ hermes_agent_homeassistant_token_bao_enabled: true
 #
 # The fallback is a migration shim, NOT a second definition: it is the same
 # value the constant publishes, it disappears from every render the moment the
-# artifact carries the key, and the notice in roles/hermes_agent/tasks/assert_curriculum_and_policy.yml
+# artifact carries the key, and the notice in hermes_agent/tasks/assert_curriculum_and_policy.yml
 # reports which path was taken so the shim cannot go quietly permanent. Delete
 # the `| default` and that assert together after the first apply that
 # republishes the inventory.
 ai_llm_concurrency: >-
   {{ (tofu_data.constants.serving | default({})).llm_concurrency | default(16) }}
 # True only while the shim above is load-bearing. Consumed by the converge-time
-# notice in roles/hermes_agent/tasks/assert_curriculum_and_policy.yml.
+# notice in hermes_agent/tasks/assert_curriculum_and_policy.yml.
 ai_llm_concurrency_from_fallback: >-
   {{ (tofu_data.constants.serving | default({})).llm_concurrency is not defined }}
 
@@ -286,8 +282,10 @@ hermes_goal_judge_model: judge
 systemd_restart_policy_services:
   - docker
 
-# Shared by the router and OpenBao prefetch play across the full inventory.
-llm_router_gpu_profiles_enabled: "{{ (groups['llm_gpu_group'] | default([])) | length > 0 }}"
+# The router serves GPU profiles while the inventory has a GPU guest.
+llm_router_gpu_profiles_enabled: >-
+  {{ (tofu_data.containers | default({})).values() | selectattr('tags', 'defined')
+     | selectattr('tags', 'contains', 'llm-gpu') | list | length > 0 }}
 
 # The small capability answers from the medium model while this is off.
 llm_router_4080_profiles_enabled: false
@@ -296,3 +294,9 @@ llm_router_4080_profiles_enabled: false
 llm_router_agent_key_enabled: {pepper: true}
 # Agents whose private work stays on local models, whatever the roster's cloud ceiling.
 llm_router_agent_local_only: [donna, jarvis]
+
+# The model registry of ansible-llm, checked out by playbooks/tasks/load_fabric_registry.yml.
+llm_router_registry_dir: "{{ playbook_dir | dirname }}/.ansible/ansible-llm/llm-models.d"
+
+# The folder ansible-galaxy installs this repository's collections into.
+installed_collections_dir: "{{ lookup('ansible.builtin.config', 'COLLECTIONS_PATHS') | first }}/ansible_collections"

@@ -1,0 +1,97 @@
+---
+- name: Load infrastructure inventory
+  ansible.builtin.import_playbook: ../inventory/load_tofu.yml
+
+- name: Pre-fetch resource-domain secrets from OpenBao
+  hosts: hermes_agent_group:hermes_ui_group:hindsight_group
+  gather_facts: false
+  tags: always
+  pre_tasks:
+    # The agentgateway-agent-keys domain lists every gateway key holder's leaf, and the
+    # registry half of that map is a role fact. A scoped hermes_crons-only run reads neither.
+    - name: Load the harness caller registry
+      ansible.builtin.import_tasks: tasks/load_agent_callers.yml
+      when: >-
+        not (openbao_secrets_hermes_scoped_domains | default([]) | length > 0
+        and ansible_run_tags | default([]) | difference(['tags_required']) | sort == ['hermes_crons'])
+  tasks:
+    - name: Fetch each resource-domain's KV subtree via its own AppRole
+      ansible.builtin.include_role:
+        name: dryvist.homelab.openbao_secrets
+      vars:
+        openbao_secrets_fail_on_missing_credentials: true
+        openbao_secrets_fail_when_unavailable: true
+        openbao_secrets_skip_cidr_refusals: true
+        openbao_secrets_isolate_optional_login_failures: false
+        openbao_secrets_strict_reads: true
+        openbao_secrets_isolate_optional_read_failures: false
+        # Group-scoped domains (openbao_secrets_domain_groups) follow this play's hosts.
+        openbao_secrets_active_groups: >-
+          {{ ansible_play_hosts_all | map('extract', hostvars, 'group_names') | flatten | unique }}
+
+    - name: Reconcile the generated local-llm secrets before secret consumption
+      run_once: true
+      when:
+        - openbao_secrets_active
+        - >-
+          'local-llm' in
+          (hostvars['localhost'].openbao_secrets_by_domain | default({}))
+      block:
+        - name: Reconcile each local-llm secret
+          ansible.builtin.include_tasks: tasks/openbao_secrets_seed_local_llm.yml
+          loop: "{{ openbao_secrets_local_llm_seed_specs }}"
+          loop_control:
+            loop_var: local_llm_secret
+            label: "{{ local_llm_secret.label }}"
+
+    # Publish the domain's shared, un-prefixed fact at the playbook layer
+    # (like tofu_data in load_tofu.yml). openbao_secrets_by_domain was
+    # computed once on the delegated controller; a domain that was skipped
+    # (BAO_ADDR or its creds unset) is simply absent from the dict, so
+    # `default({})` covers it the same as a host outside this play.
+    - name: Publish each domain's merged secrets to every host in this play
+      ansible.builtin.set_fact:
+        bao_local_llm_secrets: "{{ openbao_secrets_by_domain['local-llm'] | default({}) }}"
+        bao_apps_secrets: "{{ openbao_secrets_by_domain['apps'] | default({}) }}"
+        bao_ai_public_secrets: "{{ openbao_secrets_by_domain['ai-public'] | default({}) }}"
+        # agent_guest reads the ai-runner OpenBao domain.
+        bao_agent_guest_secrets: "{{ openbao_secrets_by_domain['ai-runner'] | default({}) }}"
+        bao_hermes_secrets: "{{ openbao_secrets_by_domain['hermes'] | default({}) }}"
+        # The whole map, so an identity-keyed consumer can select its OWN
+        # domain by name (hermes_agent_bao, keyed on hermes_agent_id) instead
+        # of needing a new binding line here per agent. Written from the
+        # controller expression rather than the vars: entry below to keep the
+        # set_fact free of a same-name self-reference.
+        openbao_secrets_by_domain: >-
+          {{ hostvars['localhost'].openbao_secrets_by_domain | default({}) }}
+      vars:
+        openbao_secrets_by_domain: "{{ hostvars['localhost'].openbao_secrets_by_domain | default({}) }}"
+      no_log: true
+
+# The memory service comes before the agents that call it.
+- name: Configure Hindsight
+  ansible.builtin.import_playbook: hindsight.yml
+
+- name: Prepare the isolated agents' egress
+  ansible.builtin.import_playbook: agent-egress.yml
+
+- name: Configure the agents and their web UI
+  ansible.builtin.import_playbook: agents.yml
+
+- name: Fail the run if any isolated play recorded a failure
+  hosts: localhost
+  gather_facts: false
+  tags: always
+  tasks:
+    # Each host records its own failures, so this collects them from every host.
+    - name: Surface isolated play failures
+      ansible.builtin.fail:
+        msg: >-
+          {{ _all_isolated_failures | length }} isolated play failure(s),
+          the rest of the run went on: {{ _all_isolated_failures | join('; ') }}
+      when: _all_isolated_failures | length > 0
+      vars:
+        _all_isolated_failures: >-
+          {{ groups['all'] | union(['localhost'])
+             | map('extract', hostvars, 'site_isolated_failures')
+             | select('defined') | flatten }}

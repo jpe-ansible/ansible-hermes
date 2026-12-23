@@ -1,7 +1,7 @@
 ---
 # Hindsight agent-memory LXCs (tag `hindsight` → hindsight_group). Two
 # stateless API replicas behind the Traefik pool at hindsight.<domain>;
-# role defaults live in roles/hindsight_docker/defaults; deployment inputs
+# role defaults live in hindsight_docker/defaults; deployment inputs
 # and group-level reliability wiring live here.
 
 # Hindsight 1.1.0 configuration (accessed 2026-11-06):

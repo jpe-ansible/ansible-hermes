@@ -8,11 +8,13 @@
   hosts: hermes_agent_group
   become: true
   gather_facts: false
-  vars_files:
-    - ../roles/hermes_agent/defaults/main.yml
   vars:
     hermes_queue_recovery_confirm: false
   pre_tasks:
+    - name: Load the role's defaults
+      ansible.builtin.include_vars:
+        dir: "{{ installed_collections_dir }}/jacobpevans/hermes/roles/hermes_agent/defaults/main"
+
     - name: Require explicit confirmation before clearing Hermes work
       ansible.builtin.assert:
         that: hermes_queue_recovery_confirm | bool
@@ -100,7 +102,7 @@
 
     - name: Reconcile the Hermes role and recreate the declared enqueuer fleet
       ansible.builtin.include_role:
-        name: hermes_agent
+        name: jacobpevans.hermes.hermes_agent
 
     - name: Read the enabled cron desired-state markers
       ansible.builtin.find:

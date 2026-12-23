@@ -1,0 +1,84 @@
+---
+# Shared Ansible lint gate plus the inventory check and the tests.
+name: CI Gate
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+  push:
+    branches: [main]
+  schedule:
+    - cron: '51 4 * * *'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  ci:
+    permissions:
+      contents: read
+      pull-requests: read
+    uses: JacobPEvans/.github/.github/workflows/_ansible-ci.yml@v1
+    with:
+      full_suite: ${{ github.event_name == 'schedule' }}
+      runner_label: ubuntu-latest
+      molecule: false
+
+  contracts:
+    name: Contract Tests
+    needs: ci
+    if: needs.ci.outputs.ansible == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      ANSIBLE_COLLECTIONS_PATH: .ansible/collections
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.14"
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "latest"
+
+      - name: Install Ansible and the test tools
+        run: uv pip install --system 'ansible-core>=2.16' pytest pytest-xdist
+
+      - name: Install the pinned collections
+        run: ansible-galaxy collection install -r requirements.yml -p .ansible/collections
+
+      - name: Verify the inventory the plays read
+        env:
+          TOFU_INVENTORY_PATH: ${{ github.workspace }}/tests/fixtures/inventory.json
+          PROXMOX_SUBDOMAIN: apps.example.test
+        run: ansible-playbook tests/verify_inventory.yml
+
+      # The tests read the model registry the inventory check has checked out.
+      - name: Run the tests
+        run: python -m pytest -q -n auto
+
+  gate:
+    name: Merge Gate
+    needs: [ci, contracts]
+    if: ${{ always() && !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Set up Python for the result aggregator
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.x'
+
+      - name: Check all results
+        uses: re-actors/alls-green@b5b5b37504aa4183270bd3d855c52a67f212be35 # v1.3.0
+        with:
+          allowed-skips: contracts
+          jobs: ${{ toJSON(needs) }}

@@ -2,11 +2,6 @@
 # The published tofu inventory roster is the single source for agent identity
 # and ownership.
 ai_agents: "{{ (tofu_data | default({})).agents | default({}) }}"
-# A logical agent with no guest publishes no `container` key, so it maps to nothing here.
-ai_agent_by_container: >-
-  {{ dict(ai_agents | dict2items | selectattr('value.container', 'defined')
-          | map(attribute='value.container') | zip(ai_agents | dict2items
-          | selectattr('value.container', 'defined') | map(attribute='key'))) }}
 ai_agent_owner: >-
   {%- set owners = {} -%}
   {%- for name, agent in ai_agents.items() -%}
@@ -19,7 +14,7 @@ ai_agent_owner: >-
 # (agent_callers_registry, loaded by dryvist.homelab.agent_callers) plus the
 # roster. A roster agent without a trust_tier carries an empty tier, which
 # the Hindsight ACL treats as no bank. An id in both sources is a fault,
-# asserted in roles/agentgateway_docker/tasks/main.yml.
+# asserted in agentgateway_docker/tasks/main.yml.
 ai_callers: >-
   {%- set callers = {} -%}
   {%- for name, caller in (agent_callers_registry | default({})).items() -%}
@@ -29,7 +24,6 @@ ai_callers: >-
     {%- set _ = callers.update({name: {'trust_tier': agent.get('trust_tier', '')}}) -%}
   {%- endfor -%}
   {{ callers }}
-agentgateway_docker_a2a_allowed_tier: trusted
 # A registry caller with gateway_key: false holds no gateway key, so it gets no A2A route or Hindsight bank.
 # agent-evals' key uses the field declared on its int-zone leaf instead of the
 # legacy field derived from its caller id.
@@ -48,31 +42,13 @@ ai_agent_gateway_key_fields: >-
     {%- endif -%}
   {%- endfor -%}
   {{ fields }}
-# Hermes guests that run an isolated identity. Each one gets its own proxy allowlist.
+# Hermes guests that run an isolated identity. The egress play reads their endpoints first.
 hermes_agent_isolated_hosts: >-
   {%- set hosts = [] -%}
   {%- for host in groups['hermes_agent_group'] | default([]) -%}
     {%- set host_vars = hostvars[host] -%}
     {%- if host_vars.hermes_agent_isolated | default(false) | bool -%}
       {%- set _ = hosts.append(host) -%}
-    {%- endif -%}
-  {%- endfor -%}
-  {{ hosts }}
-# Notion egress follows the roster leaf and stays off the shared bootstrap ACL.
-hermes_agent_notion_hosts: >-
-  {%- set hosts = [] -%}
-  {%- set agents = ai_agents | default({}) -%}
-  {%- for host in groups['hermes_agent_group'] | default([]) -%}
-    {%- set host_vars = hostvars[host] -%}
-    {%- set identity = host_vars.hermes_agent_id
-        | default(host_vars.hermes_agent_identity | default('hermes'), true) -%}
-    {%- if identity in agents and host not in hermes_agent_isolated_hosts -%}
-      {%- set notion_paths = agents[identity].get('secret_paths') | default([], true)
-          | select('mapping') | selectattr('service', 'defined')
-          | selectattr('service', 'equalto', 'notion') | list -%}
-      {%- if notion_paths -%}
-        {%- set _ = hosts.append(host) -%}
-      {%- endif -%}
     {%- endif -%}
   {%- endfor -%}
   {{ hosts }}
