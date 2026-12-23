@@ -35,7 +35,7 @@ jobs:
     needs: ci
     if: needs.ci.outputs.ansible == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 10
     env:
       ANSIBLE_COLLECTIONS_PATH: .ansible/collections
     steps:
