@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.2](https://github.com/jpe-ansible/ansible-hermes/compare/v0.2.1...v0.2.2) (2026-12-24)
+
+
+### Bug Fixes
+
+* **inventory:** read the app logins only in router runs ([#13](https://github.com/jpe-ansible/ansible-hermes/issues/13)) ([c210dee](https://github.com/jpe-ansible/ansible-hermes/commit/c210dee8181dc325732ef764c9b3ce41883c72a1))
+
 ## [0.2.1](https://github.com/jpe-ansible/ansible-hermes/compare/v0.2.0...v0.2.1) (2026-12-24)
 
 
