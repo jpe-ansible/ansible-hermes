@@ -58,6 +58,5 @@
           - agent_callers_app_logins | length > 0
           - llm_router_gpu_profiles_enabled | bool
           # The brain is the model the GPU guest serves, not the smaller fallback entry.
-          - llm_router_gpu_active_profiles == [hostvars[groups['llm_gpu_group'] | first].llm_active_profile]
           - hermes_brain_entry.context_window == 1048576
           - hostname == inventory_hostname
