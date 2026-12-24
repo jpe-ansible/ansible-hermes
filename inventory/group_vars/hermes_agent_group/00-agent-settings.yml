@@ -29,6 +29,15 @@ hermes_agent_bao: >-
      | combine((openbao_secrets_by_domain | default({}))
                .get(hermes_agent_identity | default('hermes', true), {})) }}
 
+# The role's table entry for this agent, with the `capabilities` of its roster entry laid over it.
+# A field that is null in the roster keeps the role's value.
+hermes_agent_capabilities: >-
+  {{ (hermes_agent_capabilities_by_identity | default({}))
+     .get(hermes_agent_identity | default(hermes_agent_id | default('hermes'), true), {})
+     | combine(dict(((ai_agents | default({}))
+                     .get(hermes_agent_identity | default(hermes_agent_id | default('hermes'), true), {})
+                     .capabilities | default({}, true)).items() | rejectattr(1, 'none'))) }}
+
 # Langfuse tracing credentials come only from this agent's own
 # secret/ai/<identity> OpenBao path. The controller environment is never read,
 # because it may hold another Langfuse project's keys. Absent keys leave tracing off.
