@@ -14,6 +14,21 @@
   vars:
     ansible_become: false
 
+# The registry offers a GPU model only when a GPU guest serves its profile, and
+# ansible-llm declares which one that is.
+- name: Read the model each GPU guest serves
+  ansible.builtin.set_fact:
+    llm_active_profile: "{{ gpu_guest.llm_active_profile }}"
+    llm_router_gpu_member: "{{ gpu_guest.llm_router_gpu_member | default(true) }}"
+  delegate_to: "{{ item }}"
+  delegate_facts: true
+  run_once: true
+  loop: "{{ groups['llm_gpu_group'] | default([]) }}"
+  vars:
+    gpu_guest: >-
+      {{ lookup('ansible.builtin.file', (llm_router_registry_dir | dirname) ~ '/inventory/host_vars/' ~ item ~ '.yml')
+         | from_yaml }}
+
 - name: Load the fabric model registry
   ansible.builtin.include_role:
     name: jacobpevans.llm_router.llm_router
