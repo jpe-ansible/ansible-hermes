@@ -9,6 +9,7 @@ This repository holds the playbooks, a thin inventory and our values. The roles 
 | --- | --- | --- |
 | Hermes agents | `jacobpevans.hermes.hermes_agent` | `hermes_agent` |
 | Watchdog of the agents' model access | `jacobpevans.hermes.fabric_watchdog` | `fabric_watchdog` |
+| Forward proxy, the only way out for the agents | `jacobpevans.platform.squid` | `squid` |
 | Web UI of the agents | `jacobpevans.hermes.hermes_ui_docker` | `hermes_ui_docker` |
 | Hindsight memory service | `jacobpevans.hermes.hindsight_docker` | `hindsight_docker` |
 | Hindsight export and restore drill | `jacobpevans.hermes.hindsight_bank_dr` | `hindsight_bank_dr` |

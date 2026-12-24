@@ -26,7 +26,7 @@ collections:
     type: git
     version: v0
 
-  # The Docker role the web UI and Hindsight depend on.
+  # The forward proxy, and the Docker role the web UI and Hindsight depend on.
   - name: https://github.com/jpe-ansible/ansible-collection-platform.git
     type: git
     version: v0
