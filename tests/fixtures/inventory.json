@@ -86,11 +86,11 @@
         "hindsight"
       ]
     },
-    "gpu-a": {
+    "llm-blackwell-7-96GB-medium": {
       "vmid": 106,
       "node": "node-a",
       "ip": "192.0.2.16",
-      "hostname": "gpu-a",
+      "hostname": "llm-blackwell-7-96GB-medium",
       "tags": [
         "llm-gpu"
       ]

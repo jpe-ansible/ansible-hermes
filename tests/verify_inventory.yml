@@ -26,7 +26,7 @@
           - hostvars['proxy-a'].container_ip == '192.0.2.17'
           - hostvars['fetcher-a'].container_mac == 'fetcher-mac'
           - hostvars['pool-a'].container_mac == ''
-          - "'gpu-a' not in groups['all']"
+          - groups['llm_gpu_group'] == ['llm-blackwell-7-96GB-medium']
           - hostvars['agent-a'].hermes_agent_identity == 'hermes'
           - hostvars['agent-b'].hermes_agent_identity == 'donna'
           - hostvars['agent-c'].hermes_agent_identity == 'helper'
@@ -42,7 +42,18 @@
     - name: Load the caller registry
       ansible.builtin.import_tasks: ../playbooks/tasks/load_agent_callers.yml
 
+    - name: Load the shared model catalog
+      ansible.builtin.import_tasks: ../playbooks/tasks/load_model_catalog.yml
+
     - name: Require the registry, the callers and the GPU profiles
+      vars:
+        hermes_brain_entry: >-
+          {{ llm_model_catalog_models
+             | selectattr('name', 'in', llm_router_registry_enabled
+                          | selectattr('route_group', 'defined')
+                          | selectattr('route_group', 'equalto', hermes_brain_model)
+                          | map(attribute='client_model_id') | list)
+             | first }}
       ansible.builtin.assert:
         that:
           - llm_router_registry_enabled | selectattr('route_group', 'defined')
@@ -50,4 +61,6 @@
           - llm_router_review_aliases.local | length > 0
           - agent_callers_app_logins | length > 0
           - llm_router_gpu_profiles_enabled | bool
+          # The brain is the model the GPU guest serves, not the smaller fallback entry.
+          - hermes_brain_entry.context_window == 1048576
           - hostname == inventory_hostname
