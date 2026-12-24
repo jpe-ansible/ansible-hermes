@@ -81,7 +81,10 @@ def lifecycle(tmp_path: Path):
            "ANSIBLE_HOST_KEY_CHECKING": "False", "ANSIBLE_NOCOLOR": "1"}
 
     def run(*args: str):
-        return subprocess.run(["ansible-playbook", "-i", str(inventory), str(playbook), *args],
+        # Tests run in parallel, so each has its own checkout of the model registry.
+        registry = tmp_path / "ansible-llm/llm-models.d"
+        return subprocess.run(["ansible-playbook", "-i", str(inventory), str(playbook),
+                               "-e", f"llm_router_registry_dir={registry}", *args],
                               env=env, text=True, capture_output=True, check=False)
     return run, inventory
 
