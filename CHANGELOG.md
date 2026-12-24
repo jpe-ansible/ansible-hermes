@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0](https://github.com/jpe-ansible/ansible-hermes/compare/v0.2.2...v0.3.0) (2026-12-24)
+
+
+### Features
+
+* **inventory:** take an agent's capabilities from the published roster ([#15](https://github.com/jpe-ansible/ansible-hermes/issues/15)) ([38f771d](https://github.com/jpe-ansible/ansible-hermes/commit/38f771d92a348e5406d65256801637763bd46ea3))
+
 ## [0.2.2](https://github.com/jpe-ansible/ansible-hermes/compare/v0.2.1...v0.2.2) (2026-12-24)
 
 
