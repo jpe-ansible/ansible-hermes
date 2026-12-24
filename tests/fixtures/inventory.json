@@ -94,6 +94,15 @@
       "tags": [
         "llm-gpu"
       ]
+    },
+    "proxy-a": {
+      "vmid": 107,
+      "node": "node-a",
+      "ip": "192.0.2.17",
+      "hostname": "proxy-a",
+      "tags": [
+        "squid"
+      ]
     }
   }
 }
