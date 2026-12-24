@@ -17,7 +17,7 @@ def test_proxy_precedes_runtime_and_uses_the_shared_guest_role():
     imports = [p.get('ansible.builtin.import_playbook') for p in site]
     assert imports.index('agent-egress.yml') < imports.index('agents.yml')
     plays = yaml.safe_load((ROOT / 'playbooks/agent-egress.yml').read_text())
-    assert [p['hosts'] for p in plays] == ['hermes_agent_group']
+    assert [p['hosts'] for p in plays] == ['hermes_agent_group', 'squid_group']
     assert plays[0]['pre_tasks'][0]['when'] == (
         'inventory_hostname in hermes_agent_isolated_hosts and not '
         '(hermes_agent_delivery_probe_only | default(false) | bool)')

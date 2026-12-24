@@ -103,6 +103,25 @@
       "tags": [
         "squid"
       ]
+    },
+    "fetcher-a": {
+      "vmid": 108,
+      "node": "node-a",
+      "ip": "192.0.2.18",
+      "hostname": "fetcher-a",
+      "mac": "FETCHER-MAC",
+      "tags": [
+        "crawl4ai"
+      ]
+    },
+    "pool-a": {
+      "vmid": 109,
+      "node": "node-a",
+      "ip": "192.0.2.19",
+      "hostname": "pool-a",
+      "tags": [
+        "ai-proxied"
+      ]
     }
   }
 }

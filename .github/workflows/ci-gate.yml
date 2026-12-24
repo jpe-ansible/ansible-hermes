@@ -50,7 +50,7 @@ jobs:
           version: "latest"
 
       - name: Install Ansible and the test tools
-        run: uv pip install --system 'ansible-core>=2.16' pytest pytest-xdist
+        run: uv pip install --system 'ansible-core>=2.16' hvac pytest pytest-xdist
 
       - name: Install the pinned collections
         run: ansible-galaxy collection install -r requirements.yml -p .ansible/collections
