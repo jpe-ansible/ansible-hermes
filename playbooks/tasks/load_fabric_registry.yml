@@ -3,7 +3,7 @@
 - name: Check out the model registry
   ansible.builtin.git:
     repo: https://github.com/jpe-ansible/ansible-llm.git
-    dest: "{{ playbook_dir | dirname }}/.ansible/ansible-llm"
+    dest: "{{ llm_router_registry_dir | dirname }}"
     version: main
     depth: 1
   delegate_to: localhost
