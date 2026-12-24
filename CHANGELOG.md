@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.1](https://github.com/jpe-ansible/ansible-hermes/compare/v0.2.0...v0.2.1) (2026-12-24)
+
+
+### Bug Fixes
+
+* **inventory:** read the agents' context length from the GPU guest's model ([#10](https://github.com/jpe-ansible/ansible-hermes/issues/10)) ([1cbf992](https://github.com/jpe-ansible/ansible-hermes/commit/1cbf992eb3a24f590f5433a37beb2eafb2c2127b))
+
 ## [0.2.0](https://github.com/jpe-ansible/ansible-hermes/compare/v0.1.2...v0.2.0) (2026-12-24)
 
 
