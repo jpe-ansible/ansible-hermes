@@ -20,6 +20,8 @@
           - groups['converge_manual_only_group'] == ['agent-b']
           - groups['hermes_ui_group'] == ['ui-a']
           - groups['hindsight_group'] == ['memory-a']
+          - groups['squid_group'] == ['proxy-a']
+          - hostvars['proxy-a'].container_ip == '192.0.2.17'
           - "'gpu-a' not in groups['all']"
           - hostvars['agent-a'].hermes_agent_identity == 'hermes'
           - hostvars['agent-b'].hermes_agent_identity == 'donna'
