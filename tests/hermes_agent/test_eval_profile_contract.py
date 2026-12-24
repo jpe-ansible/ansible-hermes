@@ -5,6 +5,7 @@ from typing import Any
 import yaml
 from test_profile_contract import (
     _RENDER_CONTEXT,
+    REPO_ROOT,
     ROLE_ROOT,
     _managed_learning_render_context,
     _defaults,
@@ -44,7 +45,7 @@ def _render_config(profile: dict[str, Any], memory_provider: str, **overrides: A
 
 def test_eval_completion_and_auxiliary_models_stay_within_the_key_grant() -> None:
     # Use the registry's local review alias, without retyping a serving name.
-    repo = ROLE_ROOT.parents[1]
+    repo = REPO_ROOT / ".ansible/ansible-llm"
     registry_files = (
         repo / "llm-models.d/10-large.yml",
         repo / "llm-models.d/60-gpu.yml",

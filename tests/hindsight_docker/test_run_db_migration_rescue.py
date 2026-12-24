@@ -6,7 +6,10 @@ import jinja2
 import pytest
 import yaml
 
-ROLE = Path(__file__).resolve().parents[2] / "roles/hindsight_docker"
+from _collection_files import role_dir
+
+
+ROLE = role_dir("hindsight_docker")
 
 
 def _sequence():

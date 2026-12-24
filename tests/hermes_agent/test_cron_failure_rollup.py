@@ -12,9 +12,9 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from _role_files import role_defaults, role_tasks_text
-
+from _collection_files import role_dir
 REPO_ROOT = Path(__file__).resolve().parents[2]
-ROLE = REPO_ROOT / "roles" / "hermes_agent"
+ROLE = role_dir("hermes_agent")
 TEMPLATE_PATH = ROLE / "templates" / "cron-failure-rollup.py.j2"
 TMP = Path(tempfile.mkdtemp(prefix="cron-failure-rollup-selfcheck-"))
 

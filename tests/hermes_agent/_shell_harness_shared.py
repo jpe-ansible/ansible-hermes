@@ -19,7 +19,9 @@ import yaml
 from ansible.plugins.filter.core import FilterModule
 from jinja2 import ChainableUndefined, Environment, StrictUndefined
 
-ROLES = Path(__file__).resolve().parents[2] / "roles"
+from _collection_files import role_dir
+
+ROLES = role_dir("hermes_agent").parent
 
 # A health probe asks for -w and is answered with the next status the test
 # queued. An ntfy publish carries -d and is recorded with its URL and headers.

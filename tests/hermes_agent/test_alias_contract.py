@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from _registry import REPO_ROOT, load_registry
 from _role_files import role_defaults
-
+from _collection_files import role_dir
 
 def test_registry_capabilities_and_transitional_aliases_are_single_sourced() -> None:
     registry = load_registry()
@@ -44,7 +44,7 @@ def test_registry_capabilities_and_transitional_aliases_are_single_sourced() -> 
     assert "large" not in aliases
     assert set(aliases.values()) <= capabilities
 
-    defaults = role_defaults(REPO_ROOT / "roles" / "llm_router")
+    defaults = role_defaults(role_dir("llm_router"))
     # The public name reads the once-evaluated fact; the data is defined under the _source name.
     seeded = {entry["role"]: entry for entry in defaults["_llm_router_role_deployments_source"]}
     assert set(seeded) == {
@@ -67,6 +67,6 @@ def test_registry_capabilities_and_transitional_aliases_are_single_sourced() -> 
     assert seeded["recorder-medium"]["litellm_params"]["turn_off_message_logging"] is True
     assert small_group in capabilities
 
-    config = (REPO_ROOT / "roles/llm_router/templates/config.yaml.j2").read_text()
+    config = (role_dir("llm_router") / "templates/config.yaml.j2").read_text()
     assert "llm_router_model_group_aliases.items()" in config
     assert "model_group_alias:" in config

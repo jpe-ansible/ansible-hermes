@@ -16,8 +16,8 @@ from test_profile_contract import (
     _defaults as _profile_defaults,
     _jinja_env as _profile_jinja_env,
 )
-from test_profile_env_parity import _context as _profile_env_context
-from test_profile_env_parity import _env_values as _profile_env_values
+from _profile_env_shared import _context as _profile_env_context
+from _profile_env_shared import _env_values as _profile_env_values
 
 def _profile_homed_cron_jobs() -> dict[tuple[str, str], dict]:
     """Find every cron record with its own named-profile HERMES_HOME."""

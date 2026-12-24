@@ -8,8 +8,11 @@ from jinja2.nativetypes import NativeEnvironment
 import pytest
 import yaml
 
+from _collection_files import role_dir
+
+
 ROOT = Path(__file__).resolve().parents[2]
-TASKS = ROOT / "roles/hindsight_docker/tasks/migration_worker_gate.yml"
+TASKS = role_dir("hindsight_docker") / "tasks/migration_worker_gate.yml"
 
 
 def _gate(stdout, rc=0, inventory=("replica-a", "replica-b")):

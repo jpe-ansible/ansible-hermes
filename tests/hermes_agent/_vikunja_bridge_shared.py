@@ -12,9 +12,9 @@ import types
 from pathlib import Path
 
 from _role_files import role_defaults, role_tasks_text
-
+from _collection_files import role_dir
 REPO_ROOT = Path(__file__).resolve().parents[2]
-ROLE = REPO_ROOT / "roles/hermes_agent"
+ROLE = role_dir("hermes_agent")
 TEMPLATE_PATH = ROLE / "templates/vikunja-bridge.py.j2"
 TEMPLATE = TEMPLATE_PATH.read_text()
 SERVICE = (ROLE / "templates/hermes-vikunja-bridge.service.j2").read_text()

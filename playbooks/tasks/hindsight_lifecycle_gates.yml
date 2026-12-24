@@ -10,5 +10,5 @@
 
 - name: Run the Hindsight database migration once, before any replica redeploys
   ansible.builtin.include_role:
-    name: hindsight_docker
+    name: jacobpevans.hermes.hindsight_docker
     tasks_from: run_db_migration.yml

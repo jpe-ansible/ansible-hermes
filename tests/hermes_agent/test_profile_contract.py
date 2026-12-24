@@ -12,10 +12,10 @@ from jinja2 import Environment, FileSystemLoader
 from _group_vars import load_group_vars_all
 from _role_files import role_default_subset, role_defaults, role_tasks, role_tasks_text, template_text
 from _cron_pool_ceiling_shared import run_budget_seconds, wall_timeout_seconds
-
+from _collection_files import role_dir
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-ROLE_ROOT = REPO_ROOT / "roles" / "hermes_agent"
+ROLE_ROOT = role_dir("hermes_agent")
 
 _RENDER_CONTEXT: dict[str, Any] = {
     "hermes_agent_plugins_enabled": ["dryvist-guardrails", "hindsight"],

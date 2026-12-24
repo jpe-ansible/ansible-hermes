@@ -16,8 +16,11 @@ from pathlib import Path
 import jinja2
 import yaml
 
+from _collection_files import role_dir
+
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
-ROLE_ROOT = REPO_ROOT / "roles/hindsight_docker"
+ROLE_ROOT = role_dir("hindsight_docker")
 
 
 def _load_role_tasks(name: str) -> list[dict]:

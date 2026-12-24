@@ -21,12 +21,12 @@ from pathlib import Path
 
 from _group_vars import load_group_vars_all
 from _role_files import role_defaults_text
-
-ROLE = Path(__file__).resolve().parents[2] / "roles" / "hermes_agent"
-REPO_ROOT = ROLE.parents[1]
+from _collection_files import role_dir
+ROLE = role_dir("hermes_agent")
+REPO_ROOT = Path(__file__).resolve().parents[2]
 WATCHDOG = (ROLE / "templates" / "hermes-brain-watchdog.sh.j2").read_text()
 DEFAULTS = role_defaults_text(ROLE)
-ROUTER_DEFAULTS = role_defaults_text(REPO_ROOT / "roles" / "llm_router")
+ROUTER_DEFAULTS = role_defaults_text(role_dir("llm_router"))
 ALL_VARS = load_group_vars_all()
 
 

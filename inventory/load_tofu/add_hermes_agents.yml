@@ -1,0 +1,67 @@
+---
+# Adds every guest that runs a Hermes agent. The guest's tags or the agent roster
+# say which identity it carries.
+- name: Derive the container to agent map
+  ansible.builtin.import_tasks: derive_agent_map.yml
+
+- name: Load the Hermes agent registry
+  ansible.builtin.include_vars:
+    file: "{{ playbook_dir | dirname }}/inventory/load_tofu/hermes_agent_registry.yml"
+
+- name: Validate Hermes identity markers
+  ansible.builtin.import_tasks: assert_hermes_identity.yml
+
+- name: Add the agents' guests
+  ansible.builtin.add_host:
+    name: "{{ item.key }}"
+    groups: >-
+      {{ ['lxc_containers', 'hermes_agent_group', 'managed_secrets_group']
+         + (['converge-manual-only', 'converge-wave-1', 'converge-wave-2', 'converge-wave-3']
+            | intersect(_guest_tags) | map('replace', '-', '_') | map('regex_replace', '$', '_group') | list) }}
+    ansible_host: >-
+      {{ (item.value.fqdn | default(item.value.ip, true)) if _guest_ssh
+         else (tofu_data.nodes[item.value.node] | default({})).role
+              | default(item.value.node, true) ~ '.' ~ tofu_data.domain }}
+    ansible_connection: "{{ 'ssh' if _guest_ssh else 'community.proxmox.proxmox_pct_remote' }}"
+    proxmox_vmid: "{{ item.value.vmid }}"
+    ansible_user: root
+    ansible_ssh_private_key_file: "{{ lookup('ansible.builtin.env', 'PROXMOX_SSH_KEY_PATH') }}"
+    container_ip: "{{ item.value.ip }}"
+    hermes_agent_identity: >-
+      {%- set selection = namespace(identity='', precedence=0) -%}
+      {%- set fallback = namespace(identity='') -%}
+      {%- for identity, entry in hermes_agent_registry.items() -%}
+      {%- if entry.default -%}
+      {%- set fallback.identity = identity -%}
+      {%- endif -%}
+      {%- if entry.marker in (item.value.tags | default([]))
+            and (not selection.identity or entry.precedence < selection.precedence) -%}
+      {%- set selection.identity = identity -%}
+      {%- set selection.precedence = entry.precedence -%}
+      {%- endif -%}
+      {%- endfor -%}
+      {{ _ai_agent_by_container[item.key | default('')]
+         if (item.key | default('')) in _ai_agent_by_container
+         else (selection.identity or fallback.identity) }}
+    # The isolated posture follows the firewall's proxied-egress set, which tofu-proxmox
+    # selects by these published tags (modules/proxmox-stack/locals-hermes-pepper.tf).
+    hermes_agent_isolated: >-
+      {{ true if (item.value.tags | default([]))
+         | intersect((hermes_agent_registry.values()
+                      | selectattr('isolated', 'equalto', true)
+                      | map(attribute='marker') | list)
+                     + (hermes_agent_registry.values()
+                        | map(attribute='supplementary_markers') | sum(start=[])
+                        | selectattr('isolated', 'equalto', true)
+                        | map(attribute='marker') | list))
+         else omit }}
+  vars:
+    _guest_tags: "{{ item.value.tags | default([], true) }}"
+    _guest_ssh: "{{ 'hermes-agent' in _guest_tags or item.key in inventory_resolve_ssh_ready }}"
+  loop: "{{ tofu_data.containers | dict2items }}"
+  loop_control:
+    label: "{{ item.key }}"
+  changed_when: false
+  when: >-
+    item.key in _ai_agent_by_container
+    or _guest_tags | intersect(['hermes-agent', 'hermes-donna', 'hermes-jarvis']) | length > 0

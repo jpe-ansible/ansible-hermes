@@ -1,6 +1,6 @@
 """The model registry as the hermes_agent tests read it.
 
-One loader, shared, so no test carries its own copy of how llm-models.d/ is
+playbooks/tasks/load_fabric_registry.yml checks the registry out. One loader, shared, so no test carries its own copy of how llm-models.d/ is
 read — and no test names a model: a backend is selected by the serving_role
 or alias the registry declares for it.
 """
@@ -18,7 +18,7 @@ def load_registry() -> list[dict]:
     """Every entry of every slice, in slice order."""
     return [
         entry
-        for slice_file in sorted((REPO_ROOT / "llm-models.d").glob("*.yml"))
+        for slice_file in sorted((REPO_ROOT / ".ansible/ansible-llm/llm-models.d").glob("*.yml"))
         for entries in yaml.safe_load(slice_file.read_text()).values()
         for entry in entries
         if "client_model_id" in entry

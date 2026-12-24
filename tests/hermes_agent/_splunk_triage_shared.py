@@ -13,10 +13,10 @@ import types
 from pathlib import Path
 
 from _role_files import role_tasks_text
-
+from _collection_files import role_dir
 REPO_ROOT = Path(__file__).resolve().parents[2]
-TEMPLATE_PATH = REPO_ROOT / "roles/hermes_agent/templates/splunk-triage.py.j2"
-TASKS_PATH = REPO_ROOT / "roles" / "hermes_agent"
+TEMPLATE_PATH = role_dir("hermes_agent") / "templates/splunk-triage.py.j2"
+TASKS_PATH = role_dir("hermes_agent")
 
 STATE_DIR = tempfile.mkdtemp(prefix="splunk-triage-selfcheck-")
 # Stand-ins for the values Ansible renders from roles/hermes_agent/defaults/main.yml.

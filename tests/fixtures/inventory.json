@@ -1,0 +1,99 @@
+{
+  "domain": "example.test",
+  "nodes": {
+    "node-a": {
+      "role": "node-a"
+    }
+  },
+  "cache_proxy_urls": {
+    "apt_cache": [
+      "http://192.0.2.5:3142"
+    ]
+  },
+  "constants": {
+    "service_ports": {
+      "hermes_api": 8642,
+      "hermes_dashboard": 9119,
+      "hermes_webapp": 9120,
+      "hermes_webhook": 8644,
+      "postgres_default": 5432,
+      "splunk_hec": 8088
+    },
+    "memory_ports": {
+      "hindsight_api": 8888
+    },
+    "ai_log_routing": {
+      "hermes_agent": {
+        "port": 1514
+      }
+    },
+    "service_state": {
+      "hindsight_enabled": true
+    }
+  },
+  "agents": {
+    "helper": {
+      "container": "agent-c",
+      "trust_tier": "trusted"
+    }
+  },
+  "containers": {
+    "agent-a": {
+      "vmid": 101,
+      "node": "node-a",
+      "ip": "192.0.2.11",
+      "hostname": "agent-a",
+      "tags": [
+        "hermes-agent",
+        "converge-wave-1"
+      ]
+    },
+    "agent-b": {
+      "vmid": 102,
+      "node": "node-a",
+      "ip": "192.0.2.12",
+      "hostname": "agent-b",
+      "tags": [
+        "hermes-agent",
+        "hermes-donna",
+        "converge-manual-only"
+      ]
+    },
+    "agent-c": {
+      "vmid": 103,
+      "node": "node-a",
+      "ip": "192.0.2.13",
+      "hostname": "agent-c",
+      "tags": [
+        "ai"
+      ]
+    },
+    "ui-a": {
+      "vmid": 104,
+      "node": "node-a",
+      "ip": "192.0.2.14",
+      "hostname": "ui-a",
+      "tags": [
+        "hermes-ui"
+      ]
+    },
+    "memory-a": {
+      "vmid": 105,
+      "node": "node-a",
+      "ip": "192.0.2.15",
+      "hostname": "memory-a",
+      "tags": [
+        "hindsight"
+      ]
+    },
+    "gpu-a": {
+      "vmid": 106,
+      "node": "node-a",
+      "ip": "192.0.2.16",
+      "hostname": "gpu-a",
+      "tags": [
+        "llm-gpu"
+      ]
+    }
+  }
+}

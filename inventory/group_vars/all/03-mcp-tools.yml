@@ -1,4 +1,0 @@
----
-# Tool allow-list for the router's Crawl4AI entry.
-crawl4ai_mcp_allowed_tools:
-  - md

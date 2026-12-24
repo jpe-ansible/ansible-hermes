@@ -9,9 +9,9 @@ import yaml
 
 from _prompt_catalog import prompt_bodies
 from _role_files import direct_plan_var, role_defaults
-
+from _collection_files import role_dir
 ROOT = Path(__file__).resolve().parents[2]
-ROLE = ROOT / "roles/hermes_agent"
+ROLE = role_dir("hermes_agent")
 
 
 def _direct_job_kind(job):

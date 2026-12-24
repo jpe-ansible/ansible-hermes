@@ -11,13 +11,16 @@ from _shell_harness_shared import render
 from test_profile_contract import _RENDER_CONTEXT, ROLE_ROOT, _defaults, _jinja_env
 from test_crawl4ai_mcp_entry import _config, _mcp_servers, _render_config
 
+from _collection_files import role_dir
+
+
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
 
 def _mcp_fragment(profile: dict, manifest_entry: dict, **overrides: object) -> dict:
     fragment = (
-        REPO_ROOT / "roles/hermes_agent/templates/config-profile-mcp.yaml.j2"
+        role_dir("hermes_agent") / "templates/config-profile-mcp.yaml.j2"
     ).read_text(encoding="utf-8")
     context = {
         "hermes_agent_profile": profile,

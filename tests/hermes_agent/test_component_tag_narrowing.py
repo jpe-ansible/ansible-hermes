@@ -14,12 +14,12 @@ import subprocess
 import yaml
 
 from _role_files import _task_items, include_file, task_tags, walk_tagged_tasks
-
+from _collection_files import role_dir
 REPO = Path(__file__).resolve().parents[2]
 PLAYBOOK = REPO / "playbooks" / "agents.yml"
-HERMES_TASKS = REPO / "roles/hermes_agent/tasks"
-HERMES_ROLE = REPO / "roles/hermes_agent"
-WATCHDOG_ROLE = REPO / "roles/fabric_watchdog"
+HERMES_TASKS = role_dir("hermes_agent") / "tasks"
+HERMES_ROLE = role_dir("hermes_agent")
+WATCHDOG_ROLE = role_dir("fabric_watchdog")
 PLAY_TAGS = ["hermes_agent", "agent", "ai", "llm"]
 
 INCLUDE_ROLE_KEY = "ansible.builtin.include_role"

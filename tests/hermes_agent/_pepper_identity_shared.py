@@ -10,9 +10,9 @@ from jinja2 import Environment, StrictUndefined
 
 from _collection_files import collection_file
 from _role_files import role_defaults
-
+from _collection_files import role_dir
 ROOT = Path(__file__).resolve().parents[2]
-ROLE = ROOT / 'roles/hermes_agent'
+ROLE = role_dir("hermes_agent")
 
 
 def _secret_path_filter():

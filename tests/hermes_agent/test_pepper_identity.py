@@ -98,7 +98,7 @@ def test_pepper_cron_ownership_and_schedules_preserve_existing_identities():
 
 
 def test_identity_mapping_and_conflicting_tag_rejection():
-    tasks = yaml.safe_load((ROOT / 'inventory/load_tofu/add_lxc_host_inventory.yml').read_text())
+    tasks = yaml.safe_load((ROOT / 'inventory/load_tofu/add_hermes_agents.yml').read_text())
     mapping = next(t['ansible.builtin.add_host']['hermes_agent_identity'] for t in tasks
                    if 'ansible.builtin.add_host' in t)
     guards = next(t['ansible.builtin.assert']['that'] for t in yaml.safe_load(

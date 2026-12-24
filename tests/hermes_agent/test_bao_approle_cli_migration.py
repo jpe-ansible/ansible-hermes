@@ -1,10 +1,12 @@
 from pathlib import Path
 
+from _collection_files import role_dir
+
+
 REPO = Path(__file__).resolve().parents[2]
 CALLERS = (
-    REPO / "roles/hermes_agent/files/hermes-gh-token.py",
-    REPO / "roles/hermes_agent/templates/hermes-brain-sync.sh.j2",
-    REPO / "roles/open_webui/templates/open-webui-brain-sync.sh.j2",
+    role_dir("hermes_agent") / "files/hermes-gh-token.py",
+    role_dir("hermes_agent") / "templates/hermes-brain-sync.sh.j2",
 )
 
 

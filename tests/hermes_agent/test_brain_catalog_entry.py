@@ -20,9 +20,9 @@ from jinja2 import Environment, StrictUndefined, UndefinedError
 from _group_vars import load_group_vars_all
 from _registry import load_registry
 from _role_files import role_defaults
-
+from _collection_files import role_dir
 REPO_ROOT = Path(__file__).resolve().parents[2]
-ROLE = REPO_ROOT / "roles" / "hermes_agent"
+ROLE = role_dir("hermes_agent")
 
 
 def _render_brain_entry(brain: str, registry: list[dict]) -> dict:
