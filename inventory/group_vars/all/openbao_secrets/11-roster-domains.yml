@@ -121,9 +121,9 @@ openbao_secrets_domain_groups: >-
   {%- for agent_name in openbao_secrets_extra_path_identities | default([]) -%}
     {%- set _ = by_domain.update({agent_name: ['hermes_agent_group']}) -%}
   {%- endfor -%}
-  {%- for name in ['app-agent-youtrack-clerk-write', 'app-agent-youtrack-eval-write']
-        + openbao_app_agent_tier_reader_domains | map(attribute='name') | list -%}
-    {%- set _ = by_domain.update({name: ['llm_router_group']}) -%}
+  {%- for domain in (_openbao_secrets_static_domains | default([]))
+        + (openbao_app_agent_tier_reader_domains | default([])) if domain.name.startswith('app-agent-') -%}
+    {%- set _ = by_domain.update({domain.name: ['llm_router_group']}) -%}
   {%- endfor -%}
   {#- The wall reader's static domain is read only by the ClickHouse guest's play. -#}
   {%- set _ = by_domain.update({'clickhouse-wall': ['clickhouse_group']}) -%}

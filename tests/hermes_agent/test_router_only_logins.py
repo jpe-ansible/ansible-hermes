@@ -18,6 +18,7 @@ def test_app_logins_are_read_only_by_the_router():
         openbao_agent_tier_reader_extra_tiers=["example-extra"],
     )
     groups = env.from_string(roster["openbao_secrets_domain_groups"]).render(
+        _openbao_secrets_static_domains=identities["_openbao_secrets_static_domains_identities"],
         openbao_app_agent_tier_reader_domains=readers,
         ai_agents={"example": {"container": "fixture"}},
     )
