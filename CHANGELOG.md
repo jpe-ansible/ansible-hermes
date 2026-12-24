@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.2](https://github.com/jpe-ansible/ansible-hermes/compare/v0.1.1...v0.1.2) (2026-12-24)
+
+
+### Bug Fixes
+
+* **tests:** give each lifecycle test its own registry checkout ([#4](https://github.com/jpe-ansible/ansible-hermes/issues/4)) ([6e03bf8](https://github.com/jpe-ansible/ansible-hermes/commit/6e03bf820b22dee4244faeab51c34cd0022abd73))
+
 ## [0.1.1](https://github.com/jpe-ansible/ansible-hermes/compare/v0.1.0...v0.1.1) (2026-12-24)
 
 
