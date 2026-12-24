@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.1](https://github.com/jpe-ansible/ansible-hermes/compare/v0.1.0...v0.1.1) (2026-12-24)
+
+
+### Bug Fixes
+
+* **inventory:** add the egress proxy the agents read ([#3](https://github.com/jpe-ansible/ansible-hermes/issues/3)) ([4ff29ed](https://github.com/jpe-ansible/ansible-hermes/commit/4ff29ed84c04f991c009ae12aca6f7202bc3d3bb))
+
 ## 0.1.0 (2026-12-24)
 
 
