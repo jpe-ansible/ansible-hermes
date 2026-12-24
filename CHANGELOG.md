@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.0](https://github.com/jpe-ansible/ansible-hermes/compare/v0.1.2...v0.2.0) (2026-12-24)
+
+
+### Features
+
+* **proxy:** deploy the agents' forward proxy ([#6](https://github.com/jpe-ansible/ansible-hermes/issues/6)) ([a2227a0](https://github.com/jpe-ansible/ansible-hermes/commit/a2227a08239b48455077b9ca02305bad194f3ee0))
+
 ## [0.1.2](https://github.com/jpe-ansible/ansible-hermes/compare/v0.1.1...v0.1.2) (2026-12-24)
 
 
