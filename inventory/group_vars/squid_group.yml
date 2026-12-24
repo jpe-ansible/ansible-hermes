@@ -100,7 +100,7 @@ squid_egress_profiles:
       - cli.github.com
       # npm — the three agent CLIs install from here
       - "{{ squid_npm_registry_domain }}"
-      # Cribl — the per-guest transcript-shipping Edge downloads from here
+      # Cribl packages
       - cdn.cribl.io
       # Anthropic (claude CLI). platform.claude.com is the OAuth token-refresh
       # endpoint — without it an expired access token can never renew and every

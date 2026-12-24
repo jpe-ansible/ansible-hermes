@@ -99,9 +99,8 @@ def _verify_isolated_proxy_policy(tmp_path, endpoint_store, youtrack, valid, tag
     defaults = role_defaults(GUEST_ROLE)
     defaults.update(yaml.safe_load((SQUID_ROLE / 'defaults/main.yml').read_text()))
     defaults.update(yaml.safe_load((ROOT / 'inventory/group_vars/squid_group.yml').read_text()))
-    install_hosts = yaml.safe_load(
-        (ROOT / 'inventory/group_vars/all/02-agent-egress.yml').read_text())['hermes_agent_install_egress_hosts']
     egress = yaml.safe_load((ROOT / 'inventory/group_vars/all/02-agent-egress.yml').read_text())
+    install_hosts = egress['hermes_agent_install_egress_hosts']
     defaults['hermes_agent_install_egress_hosts'] = install_hosts
     defaults['hermes_agent_runtime_egress_hosts'] = egress['hermes_agent_runtime_egress_hosts']
     defaults['hermes_agent_notion_api_host'] = egress['hermes_agent_notion_api_host']
@@ -157,6 +156,7 @@ def _verify_isolated_proxy_policy(tmp_path, endpoint_store, youtrack, valid, tag
                                          container_mac='mac-03', ansible_connection='local',
                                          **endpoints)} if second else {})}),
         ai_agent_pool_group=dict(hosts={'fixture-tracker': {}, 'fixture-ordinary': {}}),
+        crawl4ai_group=dict(hosts={'fixture-fetcher': dict(container_mac='mac-05')}),
         squid_group=dict(hosts={'proxy-fixture': dict(ansible_connection='local')}),
     )))))
     prep, proxy_play = yaml.safe_load((ROOT / 'playbooks/agent-egress.yml').read_text())
@@ -183,6 +183,8 @@ def _verify_isolated_proxy_policy(tmp_path, endpoint_store, youtrack, valid, tag
         " < _squid.index('http_access allow hermes_bootstrap_clients')",
         "'http_access allow hermes_bootstrap_clients hermes_bootstrap_domains' in _squid",
         "_bootstrap_domains | sort == _expected_bootstrap_domains | sort",
+        "_squid.index('http_access deny public_web_clients public_web_denied')"
+        " < _squid.index('http_access allow public_web_clients')",
         "'http_access deny all' in _squid",
     ]
     if second:
