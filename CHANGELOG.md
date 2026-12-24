@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0](https://github.com/jpe-ansible/ansible-hermes/compare/v0.3.0...v0.4.0) (2026-12-24)
+
+
+### Features
+
+* **inventory:** add Pepper's settings for the shared agent channel ([#17](https://github.com/jpe-ansible/ansible-hermes/issues/17)) ([cf956db](https://github.com/jpe-ansible/ansible-hermes/commit/cf956db8aedcc05e5a2b085592a2cdbf0bc2351b))
+
 ## [0.3.0](https://github.com/jpe-ansible/ansible-hermes/compare/v0.2.2...v0.3.0) (2026-12-24)
 
 
