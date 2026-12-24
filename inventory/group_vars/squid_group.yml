@@ -1,0 +1,144 @@
+---
+# Who may reach what through the forward proxy (jacobpevans.platform.squid).
+squid_npm_registry_domain: registry.npmjs.org
+
+# Webapp sign-in hosts every Hermes guest reaches, isolated ones included: Nous
+# Portal verifies and refreshes Nous sign-ins. Outbound only; the Webapp itself
+# stays internal.
+hermes_agent_signin_egress_hosts:
+  - portal.nousresearch.com
+
+# Notion egress follows the roster leaf and stays off the shared bootstrap ACL.
+hermes_agent_notion_hosts: >-
+  {%- set hosts = [] -%}
+  {%- set agents = ai_agents | default({}) -%}
+  {%- for host in groups['hermes_agent_group'] | default([]) -%}
+    {%- set host_vars = hostvars[host] -%}
+    {%- set identity = host_vars.hermes_agent_id
+        | default(host_vars.hermes_agent_identity | default('hermes'), true) -%}
+    {%- if identity in agents and host not in hermes_agent_isolated_hosts -%}
+      {%- set notion_paths = agents[identity].get('secret_paths') | default([], true)
+          | select('mapping') | selectattr('service', 'defined')
+          | selectattr('service', 'equalto', 'notion') | list -%}
+      {%- if notion_paths -%}
+        {%- set _ = hosts.append(host) -%}
+      {%- endif -%}
+    {%- endif -%}
+  {%- endfor -%}
+  {{ hosts }}
+
+# One ACL group per firewall egress profile, keyed off the client's MAC address.
+# `group` is an inventory group that inventory/load_tofu.yml fills by tag, so a new
+# pool guest needs no edit here.
+#
+# SECURITY BOUNDARY — read before editing `domains`. This list is the complete
+# set of hostnames a guest on that profile can reach. The agents behind it run
+# in permission-skipping mode by design; the allowlist is what bounds them.
+# Adding an entry is a security decision, not a configuration tweak.
+#
+# Two limits of this boundary, both worth knowing BEFORE trusting it:
+#
+# 1. An allowlisted domain is not a safe domain. Anthropic's containment
+#    write-up describes an exfiltration that succeeded through an allowlist
+#    that "worked perfectly" — the domain was permitted, and the *content*
+#    crossing it was attacker-controlled. Their framing: "Any external
+#    resource provided to an agent represents two risks at once: a code
+#    execution risk, in the traditional supply-chain sense, and a prompt
+#    injection vector."  Every entry below is reachable in BOTH directions —
+#    `raw.githubusercontent.com` is an arbitrary-payload fetch channel, and
+#    the GitHub API entries are an arbitrary-content *write* channel.
+#    https://www.anthropic.com/engineering/how-we-contain-claude
+#
+# 2. `dstdomain` on a CONNECT matches the hostname the CLIENT asked for. We do
+#    not SSL-bump, so squid never verifies that the tunnel's real peer matches
+#    that string. This bounds an agent doing ordinary things; it is not a
+#    control against a process actively trying to evade it. Treat the guest's
+#    LXC + firewall confinement as the boundary that holds, and this list as
+#    the one that keeps honest traffic honest.
+squid_egress_profiles:
+  # One ACL group per isolated Hermes host (hermes_agent_isolated_hosts), never a union across hosts.
+  isolated:
+    per_host: true
+    hosts: "{{ groups['hermes_agent_group'] | default([]) | select('in', hermes_agent_isolated_hosts) | list }}"
+    domains_by_host: "{{ squid_isolated_domains | default({}) }}"
+    domains: "{{ ['.slack.com', squid_npm_registry_domain] + hermes_agent_signin_egress_hosts }}"
+  # Install and runtime access for non-isolated Hermes guests on the proxy-only firewall.
+  # Per-host isolated ACLs and their deny rules are rendered before this profile.
+  hermes_bootstrap:
+    group: hermes_agent_group
+    domains: >-
+      {{ hermes_agent_install_egress_hosts + hermes_agent_runtime_egress_hosts
+      + hermes_agent_signin_egress_hosts + [squid_npm_registry_domain] }}
+  # The writable Notion API is scoped to hosts whose roster declares its leaf.
+  hermes_notion:
+    group: hermes_agent_group
+    hosts: "{{ hermes_agent_notion_hosts }}"
+    domains:
+      - "{{ hermes_agent_notion_api_host }}"
+  # The page fetcher reads any public page, so it is bounded by address, not by domain.
+  public_web:
+    group: crawl4ai_group
+    denied_destinations: "{{ squid_non_public_destinations }}"
+  ai_proxied:
+    group: ai_agent_pool_group
+    domains:
+      # Debian packages
+      - deb.debian.org
+      - security.debian.org
+      # GitHub — clone, push, PR, release tarballs, the gh CLI apt channel
+      - github.com
+      - api.github.com
+      - codeload.github.com
+      # Leading dot = this domain and every subdomain. GitHub renames its
+      # asset CDN hosts without notice — release downloads moved from
+      # objects. to release-assets., which denied the gitleaks fetch on the
+      # first live converge. Every host under githubusercontent.com serves
+      # GitHub-controlled content already reachable via github.com, so the
+      # wildcard costs no real boundary and survives the next rename.
+      - .githubusercontent.com
+      - uploads.github.com
+      - cli.github.com
+      # npm — the three agent CLIs install from here
+      - "{{ squid_npm_registry_domain }}"
+      # Cribl — the per-guest transcript-shipping Edge downloads from here
+      - cdn.cribl.io
+      # Anthropic (claude CLI). platform.claude.com is the OAuth token-refresh
+      # endpoint — without it an expired access token can never renew and every
+      # headless run dies 401 once the token ages out. Datadog telemetry is
+      # deliberately NOT allowed (estate telemetry goes via Cribl only).
+      - api.anthropic.com
+      - statsig.anthropic.com
+      - platform.claude.com
+      # OpenAI (codex CLI)
+      - api.openai.com
+      - auth.openai.com
+      - chatgpt.com
+      # Google (agy CLI — Antigravity; gemini-cli is dead upstream for
+      # individual OAuth, see ansible-proxmox-ai#245). The Cloud Run host is
+      # Antigravity's release/manifest server (named by squid's own denial
+      # log) — listed exactly; never wildcard .run.app, that is anyone's
+      # Cloud Run.
+      - antigravity.google
+      - antigravity-cli-auto-updater-974169037036.us-central1.run.app
+      # The release tarball itself (installer fetches
+      # storage.googleapis.com/antigravity-public/...). Host-wide is wider
+      # than the one bucket — squid cannot filter GCS by path — comparable in
+      # breadth to the .githubusercontent.com wildcard above.
+      - storage.googleapis.com
+      - generativelanguage.googleapis.com
+      - cloudcode-pa.googleapis.com
+      # agy's startup eligibility check needs BOTH: a release-channel
+      # sibling of cloudcode-pa (v1internal:loadCodeAssist) and the OAuth
+      # userinfo endpoint. Each surfaces as a hard "Forbidden" on a squid
+      # denial, and they block in sequence — clearing the first only
+      # reveals the second. play.googleapis.com is denied in the same run
+      # and is NOT listed: it is telemetry and agy continues past it.
+      - daily-cloudcode-pa.googleapis.com
+      - www.googleapis.com
+      # The same check then fetches the account's profile picture from
+      # Google's avatar CDN. Wildcarded because the shard (lh3/lh4/lh5...)
+      # varies per account and session, so an exact host would break on
+      # rotation — same reasoning as .githubusercontent.com above.
+      - .googleusercontent.com
+      - oauth2.googleapis.com
+      - accounts.google.com

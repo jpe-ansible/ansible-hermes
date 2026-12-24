@@ -16,7 +16,7 @@
       vars:
         inventory_resolve_required_keys: [constants, containers, nodes, domain, cache_proxy_urls]
 
-    - name: Add the web UI and the memory service
+    - name: Add the web UI, the memory service, the proxy and its other clients
       ansible.builtin.include_role:
         name: dryvist.homelab.inventory_resolve
         tasks_from: add_containers
@@ -24,6 +24,9 @@
         inventory_resolve_container_groups:
           hermes_ui_group: [hermes-ui]
           hindsight_group: [hindsight]
+          squid_group: [squid]
+          crawl4ai_group: [crawl4ai]
+          ai_agent_pool_group: [ai-proxied]
 
     - name: Add the agents, each with its identity
       ansible.builtin.import_tasks: load_tofu/add_hermes_agents.yml

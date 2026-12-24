@@ -20,6 +20,11 @@
           - groups['converge_manual_only_group'] == ['agent-b']
           - groups['hermes_ui_group'] == ['ui-a']
           - groups['hindsight_group'] == ['memory-a']
+          - groups['squid_group'] == ['proxy-a']
+          - groups['crawl4ai_group'] == ['fetcher-a']
+          - groups['ai_agent_pool_group'] == ['pool-a']
+          - hostvars['fetcher-a'].container_mac == 'fetcher-mac'
+          - hostvars['pool-a'].container_mac == ''
           - "'gpu-a' not in groups['all']"
           - hostvars['agent-a'].hermes_agent_identity == 'hermes'
           - hostvars['agent-b'].hermes_agent_identity == 'donna'
