@@ -31,11 +31,14 @@ jobs:
       molecule: false
 
   contracts:
-    name: Contract Tests
+    name: Contract Tests (${{ matrix.part }})
     needs: ci
     if: needs.ci.outputs.ansible == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    strategy:
+      matrix:
+        part: [0, 1, 2]
     env:
       ANSIBLE_COLLECTIONS_PATH: .ansible/collections
     steps:
@@ -62,8 +65,14 @@ jobs:
         run: ansible-playbook tests/verify_inventory.yml
 
       # The tests read the model registry the inventory check has checked out.
+      # Every third test file, so the parts together run each file once.
       - name: Run the tests
-        run: python -m pytest -q -n auto
+        env:
+          PART: ${{ matrix.part }}
+        run: |
+          find tests -name 'test_*.py' | sort | awk -v part="$PART" 'NR % 3 == part' > /tmp/test-files
+          wc -l /tmp/test-files
+          xargs python -m pytest -q -n auto < /tmp/test-files
 
   gate:
     name: Merge Gate
