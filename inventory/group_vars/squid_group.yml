@@ -76,9 +76,11 @@ squid_egress_profiles:
     domains:
       - "{{ hermes_agent_notion_api_host }}"
   # The page fetcher reads any public page, so it is bounded by address, not by domain.
+  # Its only way out is the parent proxy.
   public_web:
     group: crawl4ai_group
     denied_destinations: "{{ squid_non_public_destinations }}"
+    parent: "{{ hostvars[groups['docs_index_group'][0]].container_ip }}:8888"
   ai_proxied:
     group: ai_agent_pool_group
     domains:

@@ -22,6 +22,7 @@
           - groups['hindsight_group'] == ['memory-a']
           - groups['squid_group'] == ['proxy-a']
           - groups['crawl4ai_group'] == ['fetcher-a']
+          - groups['docs_index_group'] == ['docs-a']
           - groups['ai_agent_pool_group'] == ['pool-a']
           - hostvars['proxy-a'].container_ip == '192.0.2.17'
           - hostvars['fetcher-a'].container_mac == 'fetcher-mac'

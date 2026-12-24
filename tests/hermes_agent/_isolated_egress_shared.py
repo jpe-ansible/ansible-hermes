@@ -157,6 +157,7 @@ def _verify_isolated_proxy_policy(tmp_path, endpoint_store, youtrack, valid, tag
                                          **endpoints)} if second else {})}),
         ai_agent_pool_group=dict(hosts={'fixture-tracker': {}, 'fixture-ordinary': {}}),
         crawl4ai_group=dict(hosts={'fixture-fetcher': dict(container_mac='mac-05')}),
+        docs_index_group=dict(hosts={'fixture-exit': dict(container_ip='192.0.2.60')}),
         squid_group=dict(hosts={'proxy-fixture': dict(ansible_connection='local')}),
     )))))
     prep, proxy_play = yaml.safe_load((ROOT / 'playbooks/agent-egress.yml').read_text())
@@ -185,6 +186,7 @@ def _verify_isolated_proxy_policy(tmp_path, endpoint_store, youtrack, valid, tag
         "_bootstrap_domains | sort == _expected_bootstrap_domains | sort",
         "_squid.index('http_access deny public_web_clients public_web_denied')"
         " < _squid.index('http_access allow public_web_clients')",
+        "'cache_peer 192.0.2.60 parent 8888' in _squid and 'never_direct allow public_web_clients' in _squid",
         "'http_access deny all' in _squid",
     ]
     if second:

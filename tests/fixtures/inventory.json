@@ -114,6 +114,16 @@
         "crawl4ai"
       ]
     },
+    "docs-a": {
+      "vmid": 960,
+      "node": "node-a",
+      "ip": "192.0.2.60",
+      "hostname": "docs-a",
+      "mac": "docs-mac",
+      "tags": [
+        "docs-index"
+      ]
+    },
     "pool-a": {
       "vmid": 109,
       "node": "node-a",
