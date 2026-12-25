@@ -21,6 +21,11 @@ hermes_agent_pepper_profile_rows:
     mcp: []
     locked: true
     soul_standalone_file: soul-channel-desk.md.j2
+    role_facts: |
+      Also for this channel:
+      - Everything written here reaches outside AI companies. Write only product names, quantities, prices, sizes,
+        dates, warranty, status and to-dos.
+      - Never name a client or a private agent.
 
 # false: the profiles call the router with Pepper's own key. true: each with its own key, once the routers know it.
 hermes_agent_pepper_profile_router_keys: false
