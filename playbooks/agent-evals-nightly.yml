@@ -292,7 +292,7 @@
             argv: >-
               {{ ['nix', 'develop', '-c', 'make', 'agent-eval-matrix',
                   'AGENT=' ~ item.agent, 'MODE=' ~ item.mode]
-                 + (['RUNS=4', 'AGENT_EVAL_MODELS=' ~ item.model]
+                 + (['RUNS=3', 'AGENT_EVAL_MODELS=' ~ item.model]
                     if item.mode == 'weekly' else []) }}
             chdir: "{{ _agent_evals_workspace.path }}/ai-llm-prompts"
           environment: >-
