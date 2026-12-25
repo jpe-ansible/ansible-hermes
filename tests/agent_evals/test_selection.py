@@ -80,7 +80,7 @@ def test_agent_selection_mode_and_expected_event_rows(tmp_path: Path) -> None:
     agent_dir.mkdir()
     evaluated = agent_dir / "fixture-eval.yaml"
     evaluated.write_text(
-        "eval:\n  models:\n    - local/production\n    - local/secondary\n",
+        "eval:\n  models:\n    - local/production\n    - local/secondary\n    - local/tertiary\n",
         encoding="utf-8",
     )
     unevaluated = agent_dir / "fixture-no-eval.yaml"
@@ -92,7 +92,7 @@ def test_agent_selection_mode_and_expected_event_rows(tmp_path: Path) -> None:
             "results": [_agent_source(evaluated), _agent_source(unevaluated)]
         },
     )
-    assert selected == [{"name": "fixture-eval", "models": ["local/production", "local/secondary"]}]
+    assert selected == [{"name": "fixture-eval", "models": ["local/secondary", "local/tertiary"]}]
 
     run_expression = _expression_for("_agent_evals_run_specs")
     sunday_runs = _render(
@@ -112,11 +112,11 @@ def test_agent_selection_mode_and_expected_event_rows(tmp_path: Path) -> None:
         {
             "agent": "fixture-eval",
             "mode": "nightly",
-            "models": ["local/production", "local/secondary"],
+            "models": ["local/secondary", "local/tertiary"],
         }
     ]
     assert wednesday_runs == [
-        {"agent": "fixture-eval", "mode": "weekly", "model": "local/production"}
+        {"agent": "fixture-eval", "mode": "weekly", "model": "local/secondary"}
     ]
     assert all(run["mode"] == "nightly" for run in sunday_runs)
     assert all(run["mode"] == "weekly" for run in wednesday_runs)
@@ -137,14 +137,14 @@ def test_agent_selection_mode_and_expected_event_rows(tmp_path: Path) -> None:
     assert sunday_expected == [
         {
             "agent": "fixture-eval",
-            "model": "local/production",
+            "model": "local/secondary",
             "mode": "nightly",
             "night": "2026-12-20",
             "deadline_epoch": 11_800,
         },
         {
             "agent": "fixture-eval",
-            "model": "local/secondary",
+            "model": "local/tertiary",
             "mode": "nightly",
             "night": "2026-12-20",
             "deadline_epoch": 11_800,
@@ -153,7 +153,7 @@ def test_agent_selection_mode_and_expected_event_rows(tmp_path: Path) -> None:
     assert wednesday_expected == [
         {
             "agent": "fixture-eval",
-            "model": "local/production",
+            "model": "local/secondary",
             "mode": "weekly",
             "night": "2026-12-23",
             "deadline_epoch": 59_600,
@@ -298,6 +298,11 @@ def test_make_task_passes_the_utc_night_to_the_runner() -> None:
         "RUNS=3",
         "AGENT_EVAL_MODELS=local/production",
     ]
+    nightly_argv = _render(
+        argv_expression,
+        item={"agent": "fixture-eval", "mode": "nightly", "models": ["local/secondary", "local/tertiary"]},
+    )
+    assert nightly_argv[-2:] == ["MODE=nightly", "AGENT_EVAL_MODELS=local/secondary local/tertiary"]
 
 
 def test_campaign_play_never_escalates_on_the_controller() -> None:
