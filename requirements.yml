@@ -31,7 +31,7 @@ collections:
     type: git
     version: v0
 
-  # Forwards the proxy's request log.
+  # The guest baseline of the platform collection calls its roles.
   - name: https://github.com/jpe-ansible/ansible-collection-observability.git
     type: git
     version: v0
