@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.1](https://github.com/jpe-ansible/ansible-hermes/compare/v0.5.0...v0.5.1) (2026-12-25)
+
+
+### Bug Fixes
+
+* **pepper:** run both profiles on the locked-profile model ([#23](https://github.com/jpe-ansible/ansible-hermes/issues/23)) ([681942d](https://github.com/jpe-ansible/ansible-hermes/commit/681942d4da479d5be4d2db4d114f8c3767ad7ff9))
+
 ## [0.5.0](https://github.com/jpe-ansible/ansible-hermes/compare/v0.4.0...v0.5.0) (2026-12-25)
 
 
