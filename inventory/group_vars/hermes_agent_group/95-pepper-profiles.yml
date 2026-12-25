@@ -12,6 +12,10 @@ hermes_agent_pepper_profile_rows:
     locked: true
     vision_model: ocr
     soul_standalone_file: soul-inventory.md.j2
+    role_facts: |
+      Facts of this house:
+      - A gift at Christmas has the date 24 December.
+      - The basement is a zone, not a room: Home > Basement > its rooms.
   - name: muse-desk
     description: Answers in the channel shared with other companies' agents, without tools
     mcp: []

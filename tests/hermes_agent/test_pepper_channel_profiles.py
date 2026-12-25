@@ -51,6 +51,7 @@ def test_the_inventory_profile_reads_photos_with_two_models_and_reaches_homebox_
     assert "vision" not in config["agent"]["disabled_toolsets"]
     assert {"file", "terminal", "web", "memory", "session_search"} <= set(config["agent"]["disabled_toolsets"])
     assert list(config["mcp_servers"]) == ["homebox"]
+    assert "Basement" in config["agent"]["system_prompt"]
     assert "HOMEBOX_TOKEN: ${HOMEBOX_TOKEN}" in yaml.safe_dump(config["mcp_servers"]["homebox"]["env"])
 
 
