@@ -8,7 +8,6 @@
   become: false
   gather_facts: true
   vars_files:
-    - ../inventory/group_vars/all/openbao_secrets/00-seed-vars.yml
     - "{{ lookup('ansible.builtin.config', 'COLLECTIONS_PATHS') | first
       }}/ansible_collections/jacobpevans/hermes/roles/hermes_agent/defaults/main/95-a2a.yml"
   vars:
@@ -37,7 +36,7 @@
         service: splunk
         instance: hec-agent-evals
         access: rw
-        kind: TOKEN
+        kind: API_TOKEN
     _agent_evals_secret_mounts:
       youtrack: "{{ _agent_evals_secret_parts.youtrack | dryvist.homelab.secret_path(form='mount') }}"
       agentgateway: "{{ _agent_evals_secret_parts.agentgateway | dryvist.homelab.secret_path(form='mount') }}"
@@ -49,18 +48,8 @@
     _agent_evals_secret_fields:
       youtrack: "{{ _agent_evals_secret_parts.youtrack | dryvist.homelab.secret_path(form='field') }}"
       agentgateway: "{{ _agent_evals_secret_parts.agentgateway | dryvist.homelab.secret_path(form='field') }}"
-      splunk: "{{ _agent_evals_secret_parts.splunk | dryvist.homelab.secret_path(form='field') }}"
-    _agent_evals_youtrack_config_parts:
-      config: true
-      service: youtrack
-      instance: main
-      setting: URL
-    _agent_evals_youtrack_config_mount: >-
-      {{ _agent_evals_youtrack_config_parts | dryvist.homelab.secret_path(form='mount') }}
-    _agent_evals_youtrack_config_path: >-
-      {{ _agent_evals_youtrack_config_parts | dryvist.homelab.secret_path(form='path') }}
-    _agent_evals_youtrack_config_field: >-
-      {{ _agent_evals_youtrack_config_parts | dryvist.homelab.secret_path(form='field') }}
+      # The stored field name is older than the secret-path grammar.
+      splunk: SPLUNK_HEC_AGENT_EVALS_RW_TOKEN
     _agent_evals_a2a_base_url: >-
       {{ hermes_agent_a2a_public_url | regex_replace('/a2a/hermes/?$', '') }}
     _agent_evals_proxmox_subdomain: >-
@@ -139,7 +128,7 @@
               {%- set selected = [] -%}
               {%- for source in _agent_evals_agent_sources.results -%}
                 {%- set definition = source.content | b64decode | from_yaml -%}
-                {%- if definition is mapping and definition.eval is mapping -%}
+                {%- if definition is mapping and definition.eval is defined and definition.eval is mapping -%}
                   {%- set _ = selected.append({
                     'name': source.source | basename | splitext | first,
                     'models': definition.eval.models | default([])
@@ -212,7 +201,7 @@
           community.hashi_vault.vault_kv2_get:
             url: "{{ lookup('ansible.builtin.env', 'BAO_ADDR') | default('', true) }}"
             auth_method: token
-            token: "{{ openbao_secrets_converge_writer_token }}"
+            token: "{{ lookup('ansible.builtin.env', 'BAO_TOKEN') }}"
             engine_mount_point: "{{ _agent_evals_secret_mounts.splunk }}"
             path: "{{ _agent_evals_secret_paths.splunk }}"
             validate_certs: true
@@ -230,31 +219,6 @@
           ansible.builtin.set_fact:
             _agent_evals_splunk_token: >-
               {{ _agent_evals_splunk_secret.data.data[_agent_evals_secret_fields.splunk] }}
-          no_log: true
-
-        - name: Read the YouTrack base URL configuration
-          community.hashi_vault.vault_kv2_get:
-            url: "{{ lookup('ansible.builtin.env', 'BAO_ADDR') | default('', true) }}"
-            auth_method: token
-            token: "{{ openbao_secrets_converge_writer_token }}"
-            engine_mount_point: "{{ _agent_evals_youtrack_config_mount }}"
-            path: "{{ _agent_evals_youtrack_config_path }}"
-            validate_certs: true
-          register: _agent_evals_youtrack_config
-          check_mode: false
-          changed_when: false
-          delegate_to: localhost
-          connection: local
-          become: false
-          vars:
-            ansible_become: false
-          no_log: true
-
-        - name: Store the YouTrack REST base URL
-          ansible.builtin.set_fact:
-            _agent_evals_youtrack_seed_url: >-
-              {{ _agent_evals_youtrack_config.data.data[_agent_evals_youtrack_config_field]
-                 | string | regex_replace('/+$', '') | regex_replace('/mcp$', '') }}
           no_log: true
 
         - name: Require a configured Cribl HEC endpoint
@@ -295,7 +259,7 @@
           community.hashi_vault.vault_kv2_get:
             url: "{{ lookup('ansible.builtin.env', 'BAO_ADDR') | default('', true) }}"
             auth_method: token
-            token: "{{ openbao_secrets_converge_writer_token }}"
+            token: "{{ lookup('ansible.builtin.env', 'BAO_TOKEN') }}"
             engine_mount_point: "{{ _agent_evals_secret_mounts[item] }}"
             path: "{{ _agent_evals_secret_paths[item] }}"
             validate_certs: true
@@ -333,7 +297,7 @@
             chdir: "{{ _agent_evals_workspace.path }}/ai-llm-prompts"
           environment: >-
             {{ {
-              'YOUTRACK_SEED_URL': _agent_evals_youtrack_seed_url,
+              'YOUTRACK_SEED_URL': 'https://youtrack.' ~ _agent_evals_proxmox_subdomain,
               'YOUTRACK_SEED_TOKEN': _agent_evals_runtime_tokens.youtrack,
               'AGENT_EVAL_A2A_BASE_URL': _agent_evals_a2a_base_url,
               'ASK_AGENT_A2A_AUTHORIZATION': 'Bearer ' ~ _agent_evals_runtime_tokens.agentgateway,

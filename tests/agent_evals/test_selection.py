@@ -1,12 +1,13 @@
 from __future__ import annotations
 
 import base64
-import os
 from pathlib import Path
 from typing import Any
 
 import yaml
-from jinja2.nativetypes import NativeEnvironment
+from ansible.parsing.dataloader import DataLoader
+from ansible.plugins.loader import init_plugin_loader
+from ansible.template import Templar, trust_as_template
 
 ROOT = Path(__file__).parents[2]
 PLAYBOOK = ROOT / "playbooks/agent-evals-nightly.yml"
@@ -59,17 +60,9 @@ def test_cribl_hec_url_uses_proxmox_subdomain_and_default_port() -> None:
     ]
 
 
-def _template_environment() -> NativeEnvironment:
-    env = NativeEnvironment()
-    env.filters.update(
-        {
-            "b64decode": lambda value: base64.b64decode(value).decode("utf-8"),
-            "from_yaml": yaml.safe_load,
-            "basename": os.path.basename,
-            "splitext": os.path.splitext,
-        }
-    )
-    return env
+def _render(expression: str, **variables: Any) -> Any:
+    """Render with Ansible's own rules: it fails on a missing field where plain Jinja does not."""
+    return Templar(loader=DataLoader(), variables=variables).template(trust_as_template(expression))
 
 
 def _agent_source(path: Path) -> dict[str, str]:
@@ -93,21 +86,23 @@ def test_agent_selection_mode_and_expected_event_rows(tmp_path: Path) -> None:
     unevaluated = agent_dir / "fixture-no-eval.yaml"
     unevaluated.write_text("name: fixture-no-eval\n", encoding="utf-8")
 
-    env = _template_environment()
-    selected = env.from_string(_expression_for("_agent_evals_agents")).render(
+    selected = _render(
+        _expression_for("_agent_evals_agents"),
         _agent_evals_agent_sources={
             "results": [_agent_source(evaluated), _agent_source(unevaluated)]
-        }
+        },
     )
     assert selected == [{"name": "fixture-eval", "models": ["local/production", "local/secondary"]}]
 
     run_expression = _expression_for("_agent_evals_run_specs")
-    sunday_runs = env.from_string(run_expression).render(
+    sunday_runs = _render(
+        run_expression,
         _agent_evals_agents=selected,
         _agent_evals_weekday_utc="0",
         agent_evals_mode="nightly",
     )
-    wednesday_runs = env.from_string(run_expression).render(
+    wednesday_runs = _render(
+        run_expression,
         _agent_evals_agents=selected,
         _agent_evals_weekday_utc="3",
         agent_evals_mode="weekly",
@@ -127,13 +122,14 @@ def test_agent_selection_mode_and_expected_event_rows(tmp_path: Path) -> None:
     assert all(run["mode"] == "weekly" for run in wednesday_runs)
 
     expected_expression = _expression_for("_agent_evals_expected_events")
-    expected = env.from_string(expected_expression)
-    sunday_expected = expected.render(
+    sunday_expected = _render(
+        expected_expression,
         _agent_evals_run_specs=sunday_runs,
         _agent_evals_night_utc="2026-12-20",
         _agent_evals_start_epoch=1_000,
     )
-    wednesday_expected = expected.render(
+    wednesday_expected = _render(
+        expected_expression,
         _agent_evals_run_specs=wednesday_runs,
         _agent_evals_night_utc="2026-12-23",
         _agent_evals_start_epoch=2_000,
@@ -167,7 +163,8 @@ def test_agent_selection_mode_and_expected_event_rows(tmp_path: Path) -> None:
     payload_expression = _expression_for("_agent_evals_hec_payloads")
     hec_payloads: list[dict[str, Any]] = []
     for expected_event in sunday_expected + wednesday_expected:
-        hec_payloads = env.from_string(payload_expression).render(
+        hec_payloads = _render(
+            payload_expression,
             item=expected_event,
             _agent_evals_hec_payloads=hec_payloads,
         )
@@ -267,7 +264,6 @@ def test_secret_and_external_tasks_hide_results() -> None:
                 secret_source in expression
                 for secret_source in (
                     "_agent_evals_splunk_secret",
-                    "_agent_evals_youtrack_config",
                     "_agent_evals_runtime_secret_reads",
                 )
             )
@@ -292,8 +288,9 @@ def test_make_task_passes_the_utc_night_to_the_runner() -> None:
     assert "'AGENT_EVAL_NIGHT': _agent_evals_night_utc" in task["environment"]
 
     argv_expression = task["ansible.builtin.command"]["argv"]
-    weekly_argv = _template_environment().from_string(argv_expression).render(
-        item={"agent": "fixture-eval", "mode": "weekly", "model": "local/production"}
+    weekly_argv = _render(
+        argv_expression,
+        item={"agent": "fixture-eval", "mode": "weekly", "model": "local/production"},
     )
     assert weekly_argv[-4:] == [
         "AGENT=fixture-eval",
@@ -307,3 +304,18 @@ def test_campaign_play_never_escalates_on_the_controller() -> None:
     play = yaml.safe_load(PLAYBOOK.read_text(encoding="utf-8"))[-1]
     assert play["become"] is False
     assert play["vars"]["ansible_become"] is False
+
+
+def test_secret_paths_resolve_with_the_shared_filter() -> None:
+    init_plugin_loader()  # finds the filter in the pinned collection
+    variables = yaml.safe_load(PLAYBOOK.read_text(encoding="utf-8"))[-1]["vars"]
+    parts = variables["_agent_evals_secret_parts"]
+    paths = {
+        name: _render(expression, _agent_evals_secret_parts=parts)
+        for name, expression in variables["_agent_evals_secret_paths"].items()
+    }
+    assert paths == {
+        "youtrack": "youtrack/youtrack-eval/rw",
+        "agentgateway": "agentgateway/agent-evals/rw",
+        "splunk": "splunk/hec-agent-evals/rw",
+    }
