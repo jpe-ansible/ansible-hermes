@@ -122,6 +122,7 @@
           loop: "{{ _agent_evals_agent_files.files | sort(attribute='path') }}"
           register: _agent_evals_agent_sources
 
+        # The first model's lane calls the production agent. This job's caller reaches the evaluation copies only.
         - name: Select agent definitions with eval blocks
           ansible.builtin.set_fact:
             _agent_evals_agents: >-
@@ -131,7 +132,7 @@
                 {%- if definition is mapping and definition.eval is defined and definition.eval is mapping -%}
                   {%- set _ = selected.append({
                     'name': source.source | basename | splitext | first,
-                    'models': definition.eval.models | default([])
+                    'models': (definition.eval.models | default([]))[1:]
                   }) %}
                 {%- endif -%}
               {%- endfor -%}
@@ -143,7 +144,7 @@
               - item.models is sequence
               - item.models is not string
               - item.models | length > 0
-            fail_msg: Each eval block must declare a nonempty eval.models list.
+            fail_msg: Each eval block must declare a model after the production model in eval.models.
             quiet: true
           loop: "{{ _agent_evals_agents }}"
 
@@ -292,8 +293,8 @@
             argv: >-
               {{ ['nix', 'develop', '-c', 'make', 'agent-eval-matrix',
                   'AGENT=' ~ item.agent, 'MODE=' ~ item.mode]
-                 + (['RUNS=3', 'AGENT_EVAL_MODELS=' ~ item.model]
-                    if item.mode == 'weekly' else []) }}
+                 + (['RUNS=3', 'AGENT_EVAL_MODELS=' ~ item.model] if item.mode == 'weekly'
+                    else ['AGENT_EVAL_MODELS=' ~ item.models | join(' ')]) }}
             chdir: "{{ _agent_evals_workspace.path }}/ai-llm-prompts"
           environment: >-
             {{ {
