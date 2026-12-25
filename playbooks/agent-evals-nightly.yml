@@ -57,7 +57,7 @@
     _agent_evals_splunk_hec_url: >-
       http://syslog.{{ _agent_evals_proxmox_subdomain }}:{{
       hostvars['localhost']['tofu_data']['constants']['service_ports']['splunk_hec']
-      | default(8088) }}/services/collector/event
+      | default(8088) }}
     _agent_evals_fixture_env:
       youtrack-clerk:
         CLERK_PROJECT: EVAL
@@ -233,7 +233,7 @@
 
         - name: Post expected agent evaluation events
           ansible.builtin.uri:
-            url: "{{ _agent_evals_splunk_hec_url }}"
+            url: "{{ _agent_evals_splunk_hec_url }}/services/collector/event"
             method: POST
             headers:
               Authorization: "Splunk {{ _agent_evals_splunk_token }}"

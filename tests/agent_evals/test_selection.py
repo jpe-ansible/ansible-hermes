@@ -40,8 +40,12 @@ def test_cribl_hec_url_uses_proxmox_subdomain_and_default_port() -> None:
     )
     assert play["vars"]["_agent_evals_splunk_hec_url"] == (
         "http://syslog.{{ _agent_evals_proxmox_subdomain }}:"
-        "{{ hostvars['localhost']['tofu_data']['constants']['service_ports']['splunk_hec'] | default(8088) }}/services/collector/event"
+        "{{ hostvars['localhost']['tofu_data']['constants']['service_ports']['splunk_hec'] | default(8088) }}"
     )
+
+    post = next(task for task in _walk(play["tasks"]) if "ansible.builtin.uri" in task)
+    # The scorer appends the same path to the address it gets.
+    assert post["ansible.builtin.uri"]["url"] == "{{ _agent_evals_splunk_hec_url }}/services/collector/event"
 
     source = PLAYBOOK.read_text(encoding="utf-8")
     assert "lookup('ansible.builtin.env', 'SPLUNK_HEC_URL')" not in source
