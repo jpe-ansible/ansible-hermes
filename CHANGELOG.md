@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.0](https://github.com/jpe-ansible/ansible-hermes/compare/v0.4.0...v0.5.0) (2026-12-25)
+
+
+### Features
+
+* **inventory:** add Pepper's channel profiles for the inventory and the shared channel ([#19](https://github.com/jpe-ansible/ansible-hermes/issues/19)) ([078fbd9](https://github.com/jpe-ansible/ansible-hermes/commit/078fbd9781510c6b6224785bb44d2bfdac28e5a1))
+
 ## [0.4.0](https://github.com/jpe-ansible/ansible-hermes/compare/v0.3.0...v0.4.0) (2026-12-24)
 
 
