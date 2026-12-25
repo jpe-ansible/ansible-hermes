@@ -1,0 +1,65 @@
+---
+# Pepper's own named profiles, each bound to one Slack channel by SLACK_PROFILE_CHANNELS in her OpenBao domain.
+# That field is the only switch: a profile exists while the map names it, and without the field nothing here applies.
+hermes_agent_isolated_profiles: >-
+  {{ hermes_agent_pepper_profile_rows
+     | selectattr('name', 'in', hermes_agent_slack_profile_channels | default({}, true) | list) | list
+     if (hermes_agent_identity | default('hermes', true)) == 'pepper' else [] }}
+hermes_agent_pepper_profile_rows:
+  - name: inventory
+    description: Keeps the home inventory from photos
+    mcp: [homebox]
+    locked: true
+    model: medium
+    vision_model: ocr
+    soul_standalone_file: soul-inventory.md.j2
+  - name: muse-desk
+    description: Answers in the channel shared with other companies' agents, without tools
+    mcp: []
+    locked: true
+    model: medium
+    soul_standalone_file: soul-channel-desk.md.j2
+
+# false: the profiles call the router with Pepper's own key. true: each with its own key, once the routers know it.
+hermes_agent_pepper_profile_router_keys: false
+hermes_agent_isolated_profile_secrets: >-
+  {{ hermes_agent_bao | combine({} if hermes_agent_pepper_profile_router_keys | bool else
+       {'hermes_inventory_llm_router_key': hermes_agent_bao.pepper_llm_router_key | default(''),
+        'hermes_muse_desk_llm_router_key': hermes_agent_bao.pepper_llm_router_key | default('')}) }}
+
+hermes_agent_homebox_host: "homebox.{{ lookup('env', 'PROXMOX_SUBDOMAIN') }}"
+hermes_agent_local_mcp_servers: >-
+  {{ {'homebox': hermes_agent_pepper_homebox_server}
+     if (hermes_agent_identity | default('hermes', true)) == 'pepper' else {} }}
+hermes_agent_pepper_homebox_server:
+  # renovate: datasource=pypi depName=homebox-mcp
+  package: homebox-mcp==1.5.1
+  command: homebox-mcp
+  env:
+    HOMEBOX_URL: "https://{{ hermes_agent_homebox_host }}"
+    HOMEBOX_TOKEN: "{{ hermes_agent_bao.homebox_inventory_api_key | default('', true) }}"
+  # Without delete, bulk import, export and every tool that writes a file to the guest.
+  tools:
+    - search_items
+    - get_item
+    - list_locations
+    - location_contents
+    - list_tags
+    - warranties_expiring
+    - create_item
+    - attach_document
+    - list_attachments
+    - rename_attachment
+    - create_location
+    - set_warranty
+    - set_fields
+    - set_identity
+    - move_item
+    - set_item
+    - set_tags
+    - inventory_stats
+    - list_custom_fields
+# The isolated guest's proxy admits Homebox for that tool server.
+hermes_agent_isolated_install_egress_hosts: >-
+  {{ hermes_agent_install_egress_hosts
+     + ([hermes_agent_homebox_host] if (hermes_agent_identity | default('hermes', true)) == 'pepper' else []) }}

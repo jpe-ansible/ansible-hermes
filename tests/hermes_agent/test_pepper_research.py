@@ -51,7 +51,7 @@ def test_research_on_opens_research_tools_and_keeps_the_rest_denied():
     assert 'provider' not in config['memory']
     assert 'memory' in research  # Native Hindsight tools use this toolset too.
     assert config['platform_toolsets'] == {
-        'cli': ['kanban'], 'cron': research, 'api_server': ['kanban'], 'slack': research + ['messaging']}
+        'cli': research, 'cron': research, 'api_server': ['kanban'], 'slack': research + ['messaging']}
     denied = set(config['agent']['disabled_toolsets'])
     assert {'terminal', 'code_execution', 'browser', 'delegation',
             'project', 'desktop_ui', 'catalog'} <= denied
