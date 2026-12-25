@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.1](https://github.com/jpe-ansible/ansible-hermes/compare/v0.7.0...v0.7.1) (2026-12-25)
+
+
+### Bug Fixes
+
+* **agent-evals:** give the scorer Splunk's address without the event path ([#36](https://github.com/jpe-ansible/ansible-hermes/issues/36)) ([b2a9db2](https://github.com/jpe-ansible/ansible-hermes/commit/b2a9db25674333405f1abdd12a3bcca6d30605d0))
+
 ## [0.7.0](https://github.com/jpe-ansible/ansible-hermes/compare/v0.6.0...v0.7.0) (2026-12-25)
 
 
