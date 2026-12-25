@@ -12,11 +12,20 @@ hermes_agent_pepper_profile_rows:
     locked: true
     vision_model: ocr
     soul_standalone_file: soul-inventory.md.j2
+    role_facts: |
+      Facts of this house:
+      - A gift at Christmas has the date 24 December.
+      - The basement is a zone, not a room: Home > Basement > its rooms.
   - name: muse-desk
     description: Answers in the channel shared with other companies' agents, without tools
     mcp: []
     locked: true
     soul_standalone_file: soul-channel-desk.md.j2
+    role_facts: |
+      Also for this channel:
+      - Everything written here reaches outside AI companies. Write only product names, quantities, prices, sizes,
+        dates, warranty, status and to-dos.
+      - Never name a client or a private agent.
 
 # false: the profiles call the router with Pepper's own key. true: each with its own key, once the routers know it.
 hermes_agent_pepper_profile_router_keys: false

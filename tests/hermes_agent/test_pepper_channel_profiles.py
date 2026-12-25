@@ -51,6 +51,7 @@ def test_the_inventory_profile_reads_photos_with_two_models_and_reaches_homebox_
     assert "vision" not in config["agent"]["disabled_toolsets"]
     assert {"file", "terminal", "web", "memory", "session_search"} <= set(config["agent"]["disabled_toolsets"])
     assert list(config["mcp_servers"]) == ["homebox"]
+    assert "Basement" in config["agent"]["system_prompt"]
     assert "HOMEBOX_TOKEN: ${HOMEBOX_TOKEN}" in yaml.safe_dump(config["mcp_servers"]["homebox"]["env"])
 
 
@@ -73,6 +74,7 @@ def test_each_profile_starts_with_peppers_router_key_and_switches_to_its_own():
 
 def test_the_muse_desk_has_no_tools_and_no_memory():
     config = _config("muse-desk")
+    assert "client" in config["agent"]["system_prompt"]
     assert config["platform_toolsets"]["slack"] == ["todo"]
     assert "mcp_servers" not in config
     assert config["memory"]["provider"] == "builtin" and config["memory"]["memory_enabled"] is False
