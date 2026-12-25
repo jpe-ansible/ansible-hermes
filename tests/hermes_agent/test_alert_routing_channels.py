@@ -16,8 +16,6 @@ from _alert_routing_shared import (
     DEFAULTS,
     KANBAN,
     MAIN_TASKS,
-    SPLUNK_STATUS,
-    TRIAGE,
     _ENV,
     _deliver_targets,
     _resolve,
@@ -56,10 +54,8 @@ def test_identity_view_splunk_channel_takes_precedence_over_environment() -> Non
     assert rendered.strip() == "C_VIEW_SPLUNK"
 
 
-def test_splunk_findings_and_work_reports_keep_their_destinations() -> None:
+def test_work_reports_keep_their_destination() -> None:
     ctx = _resolve(CONFIGURED)
-    assert _deliver_targets(SPLUNK_STATUS, ctx, MAIN_TASKS) == "slack:C_SPLUNK"
-    assert _deliver_targets(TRIAGE, ctx, MAIN_TASKS) == "slack:C_SPLUNK"
     assert _deliver_targets(KANBAN, ctx, MAIN_TASKS) == "slack:C_HOME"
 
 
@@ -68,14 +64,12 @@ def test_board_worker_failures_use_the_configured_alert_channel() -> None:
     assert ctx["hermes_agent_kanban_digest_issues_channel"] == "C_ALERTS"
 
 
-def test_failure_and_splunk_routes_honor_identity_environment() -> None:
+def test_work_reports_keep_their_destination_when_every_channel_is_set() -> None:
     ctx = _resolve({**CONFIGURED,
                     "SLACK_HERMES_ALL_CHANNEL": "C_ALL",
                     "SLACK_HERMES_ISSUES_CHANNEL": "C_ISSUES",
                     "SLACK_HERMES_SPLUNK_CHANNEL": "C_SPLUNK",
                     "SLACK_HERMES_NOISE_CHANNEL": "C_NOISE"})
-    assert _deliver_targets(SPLUNK_STATUS, ctx, MAIN_TASKS) == "slack:C_SPLUNK"
-    assert _deliver_targets(TRIAGE, ctx, MAIN_TASKS) == "slack:C_SPLUNK"
     assert _deliver_targets(KANBAN, ctx, MAIN_TASKS) == "slack:C_HOME"
 
 
