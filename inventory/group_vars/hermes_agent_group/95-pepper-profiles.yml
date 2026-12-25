@@ -10,14 +10,12 @@ hermes_agent_pepper_profile_rows:
     description: Keeps the home inventory from photos
     mcp: [homebox]
     locked: true
-    model: medium
     vision_model: ocr
     soul_standalone_file: soul-inventory.md.j2
   - name: muse-desk
     description: Answers in the channel shared with other companies' agents, without tools
     mcp: []
     locked: true
-    model: medium
     soul_standalone_file: soul-channel-desk.md.j2
 
 # false: the profiles call the router with Pepper's own key. true: each with its own key, once the routers know it.
