@@ -9,6 +9,8 @@ re-litigated.
   paused via `hermes_agent_kanban_paused_jobs`, leaving `splunk-triage` and
   `homelab-ai-fabric-status` plus the script-fed digests. Lift it one card at a
   time, least costly first, once capacity is proven.
+  **Superseded** — the Splunk jobs named here are gone; `cron-fleet.md` lists
+  the jobs that run now.
 - **2026-08-01 kanban audit: one 1-for-1 swap, one new card.**
   `splunk-parsing-quality-v2` (direct cron) is retired in favour of the
   `splunk-parsing` kanban card — same daily cadence, so no throughput
