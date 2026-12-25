@@ -76,7 +76,7 @@ def test_component_tag_selects_only_its_own_cron_tasks() -> None:
         "Disable SSH password authentication",
         "Assert the configured web search backend resolves as available",
         "Reconcile the agentic direct-deliver digest crons",
-        "Pause retired Hermes direct crons",
+        "Pause the direct crons declared disabled",
     ):
         assert task_name in listing, task_name
     # Other components stay out: no install-phase wiring asserts, no patches,
@@ -137,7 +137,7 @@ def test_hermes_crons_native_task_listing_stays_below_ceiling(tmp_path: Path) ->
     assert 0 < len(task_names) < 150
     for reconcile_task in (
         "Reconcile the agentic direct-deliver digest crons",
-        "Reconcile the script-fed Splunk status-digest cron",
+        "Reconcile the master Kanban digest cron",
     ):
         assert any(reconcile_task in task for task in task_names), reconcile_task
 

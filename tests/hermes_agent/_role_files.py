@@ -53,7 +53,7 @@ def role_defaults(role_root: Path) -> dict:
         from _prompt_catalog import prompt_bodies
 
         # Content contracts inspect the same literal bodies as before the move.
-        # Real Ansible template expansion is checked by test_prompt_catalog_render.
+        # The collection's own tests check the real Ansible template expansion.
         merged.update(prompt_bodies(merged))
     return resolve_list_concat(merged)
 
