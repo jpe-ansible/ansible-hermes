@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.0](https://github.com/jpe-ansible/ansible-hermes/compare/v0.7.1...v0.8.0) (2026-12-25)
+
+
+### Features
+
+* **pepper:** give two channel profiles their own facts ([#39](https://github.com/jpe-ansible/ansible-hermes/issues/39)) ([c7264a0](https://github.com/jpe-ansible/ansible-hermes/commit/c7264a09c8fa523879511e2a27b84a6257da263c))
+
 ## [0.7.1](https://github.com/jpe-ansible/ansible-hermes/compare/v0.7.0...v0.7.1) (2026-12-25)
 
 
