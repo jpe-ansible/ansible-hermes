@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.7.0](https://github.com/jpe-ansible/ansible-hermes/compare/v0.6.0...v0.7.0) (2026-12-25)
+
+
+### Features
+
+* **agent-evals:** score the evaluation copies only ([#32](https://github.com/jpe-ansible/ansible-hermes/issues/32)) ([4ea0798](https://github.com/jpe-ansible/ansible-hermes/commit/4ea079851dde28f3a97db663f7bcd7507baff930))
+* **hermes:** give Hermes instructions for the channel slack-all ([#34](https://github.com/jpe-ansible/ansible-hermes/issues/34)) ([2d4ffd7](https://github.com/jpe-ansible/ansible-hermes/commit/2d4ffd74e6d177f33de3eca088af0c7cdd82b966))
+
 ## [0.6.0](https://github.com/jpe-ansible/ansible-hermes/compare/v0.5.3...v0.6.0) (2026-12-25)
 
 
