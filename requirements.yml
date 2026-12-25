@@ -31,6 +31,11 @@ collections:
     type: git
     version: v0
 
+  # The guest baseline of the platform collection calls its roles.
+  - name: https://github.com/jpe-ansible/ansible-collection-observability.git
+    type: git
+    version: v0
+
   # agent_guest gives the agents' guest its proxy settings.
   - name: https://github.com/jpe-ansible/ansible-collection-ci.git
     type: git

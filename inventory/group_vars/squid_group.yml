@@ -2,6 +2,13 @@
 # Who may reach what through the forward proxy (jacobpevans.platform.squid).
 squid_npm_registry_domain: registry.npmjs.org
 
+# The proxy writes each request to this file only, never to the journal.
+syslog_forwarder_imfile_inputs:
+  - {file: /var/log/squid/access.log, tag: squid}
+
+# The proxy guest runs no Docker, so the restart policy for all guests has no service here.
+systemd_restart_policy_services: []
+
 # Webapp sign-in hosts every Hermes guest reaches, isolated ones included: Nous
 # Portal verifies and refreshes Nous sign-ins. Outbound only; the Webapp itself
 # stays internal.
