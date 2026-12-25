@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.0](https://github.com/jpe-ansible/ansible-hermes/compare/v0.5.3...v0.6.0) (2026-12-25)
+
+
+### Features
+
+* **squid:** forward the request log with the guest baseline ([#25](https://github.com/jpe-ansible/ansible-hermes/issues/25)) ([f0c221c](https://github.com/jpe-ansible/ansible-hermes/commit/f0c221cc7113fe25f33d90148a67917f957cb8ae))
+
 ## [0.5.3](https://github.com/jpe-ansible/ansible-hermes/compare/v0.5.2...v0.5.3) (2026-12-25)
 
 
