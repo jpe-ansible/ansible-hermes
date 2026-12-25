@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.5.2](https://github.com/jpe-ansible/ansible-hermes/compare/v0.5.1...v0.5.2) (2026-12-25)
+
+
+### Bug Fixes
+
+* **agent-evals:** resolve agents and secrets with Ansible's own rules ([da1150b](https://github.com/jpe-ansible/ansible-hermes/commit/da1150be55d3a18c9142fd64af99ac892ab2fd4a))
+* **agent-evals:** resolve the campaign's agents and secrets with Ansible's own rules ([#27](https://github.com/jpe-ansible/ansible-hermes/issues/27)) ([da1150b](https://github.com/jpe-ansible/ansible-hermes/commit/da1150be55d3a18c9142fd64af99ac892ab2fd4a))
+
 ## [0.5.1](https://github.com/jpe-ansible/ansible-hermes/compare/v0.5.0...v0.5.1) (2026-12-25)
 
 
