@@ -41,6 +41,7 @@ _RENDER_CONTEXT: dict[str, Any] = {
     "hermes_agent_context_compression_threshold": 0.75,
     "hermes_agent_compression_model": "hermes-default",
     "hermes_agent_kanban_goal_mode": True,
+    "hermes_agent_slack_scheduling_toolsets": [],
     "hermes_agent_kanban_goal_judge_model": "judge",
     "hermes_agent_kanban_goal_judge_timeout_seconds": 60,
     "hermes_agent_session_reset_at_hour": 4,
