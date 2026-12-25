@@ -81,6 +81,7 @@ def test_main_agent_keeps_skill_manage_available() -> None:
     ).render(
         hermes_agent_api_server_toolsets=defaults["hermes_agent_api_server_toolsets"],
         hermes_agent_a2a_peers=[],
+        hermes_agent_slack_scheduling_toolsets=[],
     )
 
     assert defaults["hermes_agent_skills_creation_nudge_interval"] == 10
