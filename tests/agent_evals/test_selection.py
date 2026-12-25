@@ -295,7 +295,7 @@ def test_make_task_passes_the_utc_night_to_the_runner() -> None:
     assert weekly_argv[-4:] == [
         "AGENT=fixture-eval",
         "MODE=weekly",
-        "RUNS=4",
+        "RUNS=3",
         "AGENT_EVAL_MODELS=local/production",
     ]
 
