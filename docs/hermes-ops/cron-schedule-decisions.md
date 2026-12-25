@@ -9,14 +9,6 @@ re-litigated.
   paused via `hermes_agent_kanban_paused_jobs`, leaving `splunk-triage` and
   `homelab-ai-fabric-status` plus the script-fed digests. Lift it one card at a
   time, least costly first, once capacity is proven.
-- **The LLM `splunk-digest` card is removed (2026-08-01; was "retired" —
-  paused — since 2026-07-24).** It was replaced by the script-fed
-  `splunk-status-digest`, whose fact path contains no model at all — the fix
-  for the fabricated "33 indexes / no anomalies" reports and for the blind
-  spot that masked a ~10.5h ingestion outage. Leaving it merely paused turned
-  out to be its own trap: `splunk-triage`'s prompt recalled a memory key only
-  this card's worker wrote, so once the worker stopped running that recall
-  silently always found nothing — see the note under "Kanban cards" above.
 - **2026-08-01 kanban audit: one 1-for-1 swap, one new card.**
   `splunk-parsing-quality-v2` (direct cron) is retired in favour of the
   `splunk-parsing` kanban card — same daily cadence, so no throughput
@@ -49,9 +41,6 @@ re-litigated.
   runs in one UTC day carried zero information. A quiet run now stays silent
   unless `HEARTBEAT_HOURS` (6) has elapsed; a CRITICAL finding is exempt and
   posts every run.
-- **Waking hours (2026-07-26).** `splunk-status-digest` runs `52 7-23 * * *`.
-  Overnight posts were read the next morning anyway. Urgent alerting is the
-  silent-unless-anomaly `splunk-triage` path, not the digest.
 - **Staggering is already applied.** Minutes are spread across the fleet
   precisely so two long runs do not hit the one resident brain together; keep
   it that way when adding a job.
