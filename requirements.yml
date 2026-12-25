@@ -49,6 +49,6 @@ collections:
   - name: community.proxmox
     version: "2.1.0"
   - name: community.general
-    version: "13.5.2"
+    version: "14.1.0"
   - name: ansible.posix
     version: "2.2.2"
