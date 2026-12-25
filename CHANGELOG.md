@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.3](https://github.com/jpe-ansible/ansible-hermes/compare/v0.5.2...v0.5.3) (2026-12-25)
+
+
+### Bug Fixes
+
+* **agent-evals:** run the weekly evaluation three times ([#29](https://github.com/jpe-ansible/ansible-hermes/issues/29)) ([fe551d8](https://github.com/jpe-ansible/ansible-hermes/commit/fe551d897517d6f8749eb86c54702e3c77cbee2f))
+
 ## [0.5.2](https://github.com/jpe-ansible/ansible-hermes/compare/v0.5.1...v0.5.2) (2026-12-25)
 
 
