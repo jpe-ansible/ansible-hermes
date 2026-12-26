@@ -22,14 +22,9 @@ SPLUNK_JOBS = {
     "ansible-code-slow-tasks",
     "anomaly-hunt",
     "splunk-deepdive",
-    "splunk-error-digest",
     "splunk-health",
     "splunk-admin-own-errors",
     "splunk-security",
-    "splunk-security-digest",
-    "splunk-status-digest",
-    "splunk-triage",
-    "wired-trajectory-watch",
 }
 
 
@@ -52,7 +47,6 @@ def _task_items(task_file: str) -> list[dict]:
 def _jobs() -> list[dict]:
     return (
         DEFAULTS["hermes_agent_direct_cron_jobs"]
-        + DEFAULTS["hermes_agent_triage_jobs"]
         + _task_items("cron_reconcile.yml")
         + _task_items("cron_reconcile_pr_repo_crawl.yml")
     )

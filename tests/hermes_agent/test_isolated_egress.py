@@ -82,3 +82,10 @@ def test_non_isolated_guest_uses_proxy_environment_and_install_hosts(tmp_path):
         text=True, capture_output=True, check=False)
     assert result.returncode == 0, result.stdout + result.stderr
     assert 'Assert the guest receives the proxy environment' in result.stdout
+
+
+def test_the_proxy_job_converges_the_baseline_of_its_guest():
+    site = yaml.safe_load((ROOT / 'playbooks/site.yml').read_text())
+    baseline = next(p for p in site if p.get('ansible.builtin.import_playbook') == 'jacobpevans.platform.baseline')
+    assert baseline['vars'] == dict(baseline_hosts='squid_group')
+    assert baseline['tags'] == 'squid'

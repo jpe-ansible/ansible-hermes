@@ -70,7 +70,7 @@ def test_pepper_digest_accepts_only_its_declared_destinations_and_empty_disables
     ).render(hermes_agent_slack_home_channel=f' {home_channel} ')
     assert allowed_destinations == ['local', f'slack:{home_channel}']
 
-    tasks = yaml.safe_load((ROLE / 'tasks/cron_reconcile.yml').read_text())
+    tasks = yaml.safe_load((ROLE / 'tasks/cron_isolated_ownership.yml').read_text())
     guard = next(task for task in tasks if task['name'] == 'Assert Pepper owns only its declared jobs')
     accepts_destination = Environment().compile_expression(
         guard['ansible.builtin.assert']['that'][-1]

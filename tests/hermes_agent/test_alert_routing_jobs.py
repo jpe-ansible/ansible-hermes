@@ -43,7 +43,6 @@ PROFILE_CHANNELS = {
 PROFILE_ROUTED_JOBS = {
     "homelab-admin": ("hermes_agent_backlog_sweep_cron_name",),
     "splunk-admin": (
-        "hermes_agent_splunk_triage_cron_name",
         "hermes_agent_splunk_security_cron_name",
         "hermes_agent_splunk_deepdive_cron_name",
         "hermes_agent_splunk_health_cron_name",
@@ -126,8 +125,7 @@ def test_every_donna_owned_job_fails_to_the_donna_failure_target() -> None:
 def test_the_former_kanban_cards_report_to_the_home_channel() -> None:
     """Docs-site study and docs-sync were Kanban cards before the reframe
     (18/18 to cron); they are now direct-cron jobs but keep the same
-    destination. Splunk triage was also one of them, but its domain-channel
-    fix (below) moved it off the work channel onto the Splunk digest one."""
+    destination."""
     ctx = _resolve(CONFIGURED)
     for var in ("hermes_agent_docs_study_cron_name", "hermes_agent_docs_sync_cron_name"):
         assert _direct_deliver(var, ctx) == "slack:C_HOME", var
@@ -137,15 +135,14 @@ def test_splunk_findings_and_anomaly_hunt_route_by_reader() -> None:
     """Named Splunk findings use their routed profile channel; anomaly-hunt
     stays in the root home and keeps its operator-facing home destination."""
     ctx = _routed_context()
-    for var in ("hermes_agent_splunk_triage_cron_name", "hermes_agent_splunk_security_cron_name",
-                "hermes_agent_splunk_deepdive_cron_name"):
+    for var in ("hermes_agent_splunk_security_cron_name", "hermes_agent_splunk_deepdive_cron_name"):
         assert _direct_deliver(var, ctx) == "slack:C_SPLUNK", var
     assert _direct_deliver("hermes_agent_anomaly_hunt_cron_name", ctx) == "slack:C_HOME"
 
 
 def test_profile_cron_homes_and_delivery_targets_match_the_decision() -> None:
     ctx = _routed_context()
-    assert sum(map(len, PROFILE_ROUTED_JOBS.values())) == 9
+    assert sum(map(len, PROFILE_ROUTED_JOBS.values())) == 8
     assert len(ROOT_HOME_JOBS) == 5
 
     for profile, cron_names in PROFILE_ROUTED_JOBS.items():

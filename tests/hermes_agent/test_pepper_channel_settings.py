@@ -1,4 +1,4 @@
-"""Pepper's shared channel has its own instructions, loop guard and bot rule; no other identity gets them."""
+"""Each shared channel has its own instructions, and only for the agent that serves it."""
 from ast import literal_eval
 
 from _pepper_identity_shared import resolve
@@ -22,9 +22,10 @@ def test_pepper_gets_the_channel_its_prompt_the_guard_and_the_tag_rule():
     assert _value('hermes_agent_slack_allow_bots', 'pepper') == 'mentions'
 
 
-def test_no_other_identity_changes():
+def test_only_hermes_serves_slack_all_and_no_other_identity_changes():
     for identity in ('hermes', 'donna', 'jarvis'):
         assert _value('hermes_agent_slack_muse_channel', identity) == ''
-        assert literal_eval(_value('hermes_agent_slack_channel_prompts', identity)) == {}
+        prompts = literal_eval(_value('hermes_agent_slack_channel_prompts', identity))
+        assert list(prompts) == (['slack-all'] if identity == 'hermes' else [])
         assert literal_eval(_value('hermes_agent_bot_loop_guard', identity)) == {}
         assert _value('hermes_agent_slack_allow_bots', identity) == 'all'

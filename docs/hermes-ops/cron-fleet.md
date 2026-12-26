@@ -38,8 +38,8 @@ All 18 pre-reframe cards, docs-sync included, are now direct-cron jobs — see
 | `hermes-nightly-wiki` | `0 2 * * *` | Agent home (paused, wall clock) |
 | `daily-summary` | `0 12 * * *` | Agent home |
 | `zammad-review` | `41 */2 * * *` | Agent home (disabled; a converge removes an installed copy, or pauses it where direct-cron reconcile is skipped) |
-| `splunk-triage` | `7 * * * *` | Splunk findings (paused, wall clock) |
-| `splunk-security` | `22 */6 * * *` | Splunk findings (paused, wall clock) |
+| `splunk-security` | `34 12 * * *` | Splunk findings; runs only when its saved searches are named |
+| `splunk-health` | `1 13 * * *` | Splunk findings |
 | `splunk-admin-own-errors` | `49 3 * * *` | none, files one task |
 | `splunk-deepdive` | `11 3 * * *` | Splunk findings |
 | `llm-stats-hourly` | `54 * * * *` | Splunk findings |
@@ -90,10 +90,9 @@ these cron jobs file via `kanban_create` (`review`'s gap follow-ups,
 **Real semantics `hermes cron create` cannot express**, verified against the
 live CLI's own `--help` (not assumed) and, for the profile finding, against
 `cron/scheduler.py` itself: profile/`assignee` selection — no `cron create`
-flag exists, so the 7 jobs that had a real profile (2 → `homelab-admin`:
+flag exists, so the 6 jobs that had a real profile (2 → `homelab-admin`:
 `daily-status`, `zammad-review` (disabled; a converge removes an installed
-copy, or pauses it where direct-cron reconcile is skipped); 5 → `splunk-admin`:
-`splunk-triage`,
+copy, or pauses it where direct-cron reconcile is skipped); 4 → `splunk-admin`:
 `splunk-security`, `splunk-admin-own-errors`, `splunk-deepdive`, `anomaly-hunt`) get a
 per-job `HERMES_HOME` override instead (`hermes_home:` on the item,
 `reconcile_direct_cron.yml`). That alone is not sufficient: `hermes cron`'s
@@ -102,7 +101,7 @@ default profile's gateway (`hermes-gateway.service`) runs persistently, so a
 job registered under a named profile needs its own trigger. `hermes cron
 tick` ("run due jobs once and exit") is the native one; a `*/5 * * * *`
 crontab entry per profile (`hermes_agent_profile_cron_tick_timeout`) fires it,
-which provides an additional outer ceiling for those 7 (`timeout <duration>`
+which provides an additional outer ceiling for those 6 (`timeout <duration>`
 wraps the whole tick invocation — a per-tick cap, not strictly per-job, since
 more than one due job can land in the same 5-minute window). Every agentic cron
 conversation, including the default gateway's in-process jobs, is separately
@@ -138,14 +137,8 @@ stdout is delivered verbatim.
 
 | Cron | Schedule (UTC) | Script | Delivery |
 | --- | --- | --- | --- |
-| `splunk-status-digest` | `52 7-23 * * *` | `splunk-digest.py` | Splunk findings |
 | `kanban-digest` | `9 * * * *` | `kanban-digest.py` | Agent home |
-| `splunk-error-digest` | `37 * * * *` | `splunk-error-digest.py` | Splunk findings |
-| `splunk-security-digest` | `22 */6 * * *` | `splunk-security-digest.py` | Splunk findings |
 | `cron-failure-rollup` | `7 * * * *` | `cron-failure-rollup.py` | Alert destination |
-
-`splunk-status-digest` runs on waking hours only. A fully quiet run goes
-`[SILENT]`; new findings and active critical conditions still post.
 
 `cron-failure-rollup` reads every store's `jobs.json` and posts one message
 naming each job whose last run failed, grouped by cause (wall-clock, budget,
@@ -166,16 +159,10 @@ stalled-board alarm follows an escalate-then-quiet ladder: it posts when the
 streak reaches its threshold, at three times it, then once a day, and posts
 one all-clear when the board drains again.
 
-`splunk-error-digest` and `splunk-security-digest` cluster events by **error
-signature** — the raw line with timestamps, pids, IPs, hex ids and numbers
-normalised out — not by host/sourcetype volume. One fault on thirty machines is
-one line naming its blast radius, rather than thirty lines of counters.
-
 > **The MCP drops `earliest`.** `splunk_run_query`'s `earliest` argument is
 > ignored by the Splunk MCP server: the same query returns byte-identical
-> results for `-1h`, `-24h` and `-7d` (verified live 2026-07-28). The triage
-> digests therefore write their window **inline in the SPL**, where Splunk
-> applies it. Any new job that relies on the argument alone will silently report
+> results for `-1h`, `-24h` and `-7d` (verified live 2026-07-28). So write the
+> window **inline in the SPL**, where Splunk applies it. Any job that relies on the argument alone will silently report
 > a ~24h figure under whatever heading it claims.
 
 ## Agentic direct-deliver digest crons
@@ -187,8 +174,7 @@ response straight to Slack — with prompt bodies pulled from the floating `v1`
 it comes from `HERMES_SLACK_DIGEST_CHANNEL`, and the whole reconcile loop is
 skipped (with a loud warning) when that is unset.
 
-**Three of the nine are enabled** (was four; `splunk-parsing-quality-v2`
-retired 2026-08-01). The rest are retired or superseded and declared
+**Three of the five are enabled.** The rest are retired or superseded and declared
 `enabled: false`. That alone does *not* stop a job already running on the
 guest; a `cron pause` task does (see
 `tests/hermes_agent/test_retired_direct_crons.py`).
@@ -198,12 +184,8 @@ guest; a `cron pause` task does (see
 | `zammad-incident-review-v2` | `9 13 * * *` | yes | |
 | `github-org-triage-v2` | `26 8 * * *` | yes | |
 | `daily-operator-summary-v2` | `31 12 * * *` | yes | |
-| `splunk-parsing-quality-v2` | `17 3 * * *` | no | 2026-08-01: replaced by `splunk-parsing` card (stale `index=network`, no dedup) |
-| `splunk-security-lens-v2` | `22 */6 * * *` | no | superseded by `splunk-security-digest` |
-| `splunk-error-triage-v2` | `37 * * * *` | no | superseded by `splunk-error-digest` |
 | `anomaly-hunt-v2` | `41 6,18 * * *` | no | retired, no replacement |
 | `homelab-ai-fabric-status-v2` | `3 */6 * * *` | no | replaced by the card of the same name |
-| `splunk-hourly-digest-v3` | `52 * * * *` | no | superseded by `splunk-status-digest` |
 
 `zammad-review` is disabled; its declaration remains in the direct-cron table
 so a converge removes any installed copy, or pauses it where direct-cron
@@ -232,5 +214,4 @@ removed and re-seeded (`tasks/main.yml`); the canonical set is
 `hermes_agent_seeded_cron_names`.
 
 > **Cron names must not be substrings of one another.** The reconcile's
-> existence test is a substring match against `cron list --all` — which is why
-> the script digest is `splunk-error-digest` and not `splunk-error-triage`.
+> existence test is a substring match against `cron list --all`.

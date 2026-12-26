@@ -1,5 +1,63 @@
 # Changelog
 
+## [0.8.1](https://github.com/jpe-ansible/ansible-hermes/compare/v0.8.0...v0.8.1) (2026-12-26)
+
+
+### Performance Improvements
+
+* **ci:** reduce contract test job time ([#42](https://github.com/jpe-ansible/ansible-hermes/issues/42)) ([c2ff17d](https://github.com/jpe-ansible/ansible-hermes/commit/c2ff17db16e42d1969af5691baaa6d35cb0884d1))
+
+## [0.8.0](https://github.com/jpe-ansible/ansible-hermes/compare/v0.7.1...v0.8.0) (2026-12-25)
+
+
+### Features
+
+* **pepper:** give two channel profiles their own facts ([#39](https://github.com/jpe-ansible/ansible-hermes/issues/39)) ([c7264a0](https://github.com/jpe-ansible/ansible-hermes/commit/c7264a09c8fa523879511e2a27b84a6257da263c))
+
+## [0.7.1](https://github.com/jpe-ansible/ansible-hermes/compare/v0.7.0...v0.7.1) (2026-12-25)
+
+
+### Bug Fixes
+
+* **agent-evals:** give the scorer Splunk's address without the event path ([#36](https://github.com/jpe-ansible/ansible-hermes/issues/36)) ([b2a9db2](https://github.com/jpe-ansible/ansible-hermes/commit/b2a9db25674333405f1abdd12a3bcca6d30605d0))
+
+## [0.7.0](https://github.com/jpe-ansible/ansible-hermes/compare/v0.6.0...v0.7.0) (2026-12-25)
+
+
+### Features
+
+* **agent-evals:** score the evaluation copies only ([#32](https://github.com/jpe-ansible/ansible-hermes/issues/32)) ([4ea0798](https://github.com/jpe-ansible/ansible-hermes/commit/4ea079851dde28f3a97db663f7bcd7507baff930))
+* **hermes:** give Hermes instructions for the channel slack-all ([#34](https://github.com/jpe-ansible/ansible-hermes/issues/34)) ([2d4ffd7](https://github.com/jpe-ansible/ansible-hermes/commit/2d4ffd74e6d177f33de3eca088af0c7cdd82b966))
+
+## [0.6.0](https://github.com/jpe-ansible/ansible-hermes/compare/v0.5.3...v0.6.0) (2026-12-25)
+
+
+### Features
+
+* **squid:** forward the request log with the guest baseline ([#25](https://github.com/jpe-ansible/ansible-hermes/issues/25)) ([f0c221c](https://github.com/jpe-ansible/ansible-hermes/commit/f0c221cc7113fe25f33d90148a67917f957cb8ae))
+
+## [0.5.3](https://github.com/jpe-ansible/ansible-hermes/compare/v0.5.2...v0.5.3) (2026-12-25)
+
+
+### Bug Fixes
+
+* **agent-evals:** run the weekly evaluation three times ([#29](https://github.com/jpe-ansible/ansible-hermes/issues/29)) ([fe551d8](https://github.com/jpe-ansible/ansible-hermes/commit/fe551d897517d6f8749eb86c54702e3c77cbee2f))
+
+## [0.5.2](https://github.com/jpe-ansible/ansible-hermes/compare/v0.5.1...v0.5.2) (2026-12-25)
+
+
+### Bug Fixes
+
+* **agent-evals:** resolve agents and secrets with Ansible's own rules ([da1150b](https://github.com/jpe-ansible/ansible-hermes/commit/da1150be55d3a18c9142fd64af99ac892ab2fd4a))
+* **agent-evals:** resolve the campaign's agents and secrets with Ansible's own rules ([#27](https://github.com/jpe-ansible/ansible-hermes/issues/27)) ([da1150b](https://github.com/jpe-ansible/ansible-hermes/commit/da1150be55d3a18c9142fd64af99ac892ab2fd4a))
+
+## [0.5.1](https://github.com/jpe-ansible/ansible-hermes/compare/v0.5.0...v0.5.1) (2026-12-25)
+
+
+### Bug Fixes
+
+* **pepper:** run both profiles on the locked-profile model ([#23](https://github.com/jpe-ansible/ansible-hermes/issues/23)) ([681942d](https://github.com/jpe-ansible/ansible-hermes/commit/681942d4da479d5be4d2db4d114f8c3767ad7ff9))
+
 ## [0.5.0](https://github.com/jpe-ansible/ansible-hermes/compare/v0.4.0...v0.5.0) (2026-12-25)
 
 

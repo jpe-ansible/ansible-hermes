@@ -17,7 +17,7 @@ def test_registry_capabilities_and_transitional_aliases_are_single_sourced() -> 
     ]
     # The decision model has no route group: it answers no chat.
     capabilities = {entry["route_group"] for entry in local_entries if "route_group" in entry}
-    assert capabilities == {"embed", "nanbeige4.3-3b", "medium", "small"}, capabilities
+    assert capabilities == {"embed", "nanbeige4.3-3b", "medium", "ocr", "small"}, capabilities
 
     enabled_alias_entries = [
         entry for entry in registry
@@ -61,7 +61,8 @@ def test_registry_capabilities_and_transitional_aliases_are_single_sourced() -> 
     assert seeded["recorder"]["litellm_params"]["turn_off_message_logging"] is True
     assert seeded["large"]["model"] == "{{ llm_router_primary_serving_model }}"
     assert seeded["large"]["fallbacks"] == ["{{ llm_router_primary_model }}"]
-    assert seeded["large"]["litellm_params"] == {}
+    assert seeded["large"]["litellm_params"] == "{{ llm_router_large_role_params }}"
+    assert defaults["llm_router_large_role_params"] == {}
     assert seeded["recorder-medium"]["model"] == "{{ llm_router_primary_model }}"
     assert seeded["recorder-medium"]["fallbacks"] == []
     assert seeded["recorder-medium"]["litellm_params"]["turn_off_message_logging"] is True

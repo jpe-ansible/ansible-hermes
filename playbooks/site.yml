@@ -68,6 +68,12 @@
         openbao_secrets_by_domain: "{{ hostvars['localhost'].openbao_secrets_by_domain | default({}) }}"
       no_log: true
 
+- name: Configure the baseline of the proxy guest
+  ansible.builtin.import_playbook: jacobpevans.platform.baseline
+  vars:
+    baseline_hosts: squid_group
+  tags: squid
+
 # The memory service comes before the agents that call it.
 - name: Configure Hindsight
   ansible.builtin.import_playbook: hindsight.yml

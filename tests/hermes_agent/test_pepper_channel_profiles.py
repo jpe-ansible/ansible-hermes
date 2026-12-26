@@ -44,14 +44,23 @@ def _config(name):
 
 def test_the_inventory_profile_reads_photos_with_two_models_and_reaches_homebox_only():
     config = _config("inventory")
-    assert config["model"]["default"] == "medium" and config["model"]["supports_vision"] is True
+    assert config["model"]["supports_vision"] is True
     assert config["agent"]["image_input_mode"] == "native"
     assert config["auxiliary"]["vision"]["model"] == "ocr"
     assert config["platform_toolsets"]["slack"] == ["todo", "vision"]
     assert "vision" not in config["agent"]["disabled_toolsets"]
     assert {"file", "terminal", "web", "memory", "session_search"} <= set(config["agent"]["disabled_toolsets"])
     assert list(config["mcp_servers"]) == ["homebox"]
+    assert "Basement" in config["agent"]["system_prompt"]
     assert "HOMEBOX_TOKEN: ${HOMEBOX_TOKEN}" in yaml.safe_dump(config["mcp_servers"]["homebox"]["env"])
+
+
+@pytest.mark.parametrize(("name", "expected"), [
+    ("inventory", {"local-review-fixture", "ocr"}), ("muse-desk", {"local-review-fixture"})])
+def test_every_model_of_a_profile_is_the_locked_profile_model_or_the_reader(name, expected):
+    config = _config(name)
+    assert {config["model"]["default"], config["compression"]["summary_model"],
+            *(task["model"] for task in config["auxiliary"].values())} == expected
 
 
 def test_each_profile_starts_with_peppers_router_key_and_switches_to_its_own():
@@ -65,6 +74,7 @@ def test_each_profile_starts_with_peppers_router_key_and_switches_to_its_own():
 
 def test_the_muse_desk_has_no_tools_and_no_memory():
     config = _config("muse-desk")
+    assert "client" in config["agent"]["system_prompt"]
     assert config["platform_toolsets"]["slack"] == ["todo"]
     assert "mcp_servers" not in config
     assert config["memory"]["provider"] == "builtin" and config["memory"]["memory_enabled"] is False

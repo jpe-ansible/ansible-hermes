@@ -85,7 +85,11 @@ def test_card_crons_get_kanban_only_through_their_per_job_toolsets() -> None:
     ).render(hermes_agent_api_server_toolsets=defaults["hermes_agent_api_server_toolsets"]))
     slack = yaml.safe_load(env.from_string(
         str(defaults["hermes_agent_slack_toolsets"])
-    ).render(hermes_agent_api_server_toolsets=defaults["hermes_agent_api_server_toolsets"], hermes_agent_a2a_peers=[]))
+    ).render(
+        hermes_agent_api_server_toolsets=defaults["hermes_agent_api_server_toolsets"],
+        hermes_agent_a2a_peers=[],
+        hermes_agent_slack_scheduling_toolsets=[],
+    ))
     assert "kanban" not in cron and "kanban" not in slack
 
     profiles = {profile["name"]: profile for profile in _profiles()}

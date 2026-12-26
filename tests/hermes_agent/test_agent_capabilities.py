@@ -53,7 +53,8 @@ def test_jarvis_gets_his_board_his_digest_duties_and_skill_approval():
     def render(name_or_text, identity):
         capabilities = defaults['hermes_agent_capabilities_by_identity'].get(identity, {})
         return env.from_string(name_or_text).render(
-            {**defaults, 'hermes_agent_capabilities': capabilities, 'hermes_agent_a2a_peers': []})
+            {**defaults, 'hermes_agent_capabilities': capabilities, 'hermes_agent_a2a_peers': [],
+             'hermes_agent_slack_scheduling_toolsets': []})
 
     template = (ROLE / 'templates/config.yaml.j2').read_text()
     approval = next(line for line in template.splitlines() if line.startswith('  write_approval:'))
