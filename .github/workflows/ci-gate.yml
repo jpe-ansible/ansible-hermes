@@ -28,9 +28,54 @@ jobs:
       runner_label: ubuntu-latest
       molecule: false
 
+  inventory:
+    name: Verify inventory and share registry
+    needs: ci
+    if: needs.ci.outputs.ansible == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      ANSIBLE_COLLECTIONS_PATH: .ansible/collections
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.14"
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "latest"
+
+      - name: Cache Ansible Galaxy collections
+        id: galaxy-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: .ansible/collections
+          key: ansible-galaxy-v2-${{ runner.os }}-${{ hashFiles('requirements.yml') }}
+
+      - name: Cache the checked-out model registry
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: .ansible/ansible-llm
+          key: ansible-llm-v1-${{ runner.os }}-${{ github.run_id }}
+
+      - name: Install Ansible and the inventory tools
+        run: uv pip install --system 'ansible-core>=2.16' hvac
+
+      - name: Install the pinned collections
+        if: steps.galaxy-cache.outputs.cache-hit != 'true'
+        run: ansible-galaxy collection install -r requirements.yml -p .ansible/collections
+
+      - name: Verify the inventory the plays read
+        env:
+          TOFU_INVENTORY_PATH: ${{ github.workspace }}/tests/fixtures/inventory.json
+          PROXMOX_SUBDOMAIN: apps.example.test
+        run: ansible-playbook tests/verify_inventory.yml
+
   contracts:
     name: Contract Tests (${{ matrix.part }})
-    needs: ci
+    needs: [ci, inventory]
     if: needs.ci.outputs.ansible == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -57,19 +102,18 @@ jobs:
           path: .ansible/collections
           key: ansible-galaxy-v2-${{ runner.os }}-${{ hashFiles('requirements.yml') }}
 
+      - name: Restore the checked-out model registry
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: .ansible/ansible-llm
+          key: ansible-llm-v1-${{ runner.os }}-${{ github.run_id }}
+
       - name: Install Ansible and the test tools
         run: uv pip install --system 'ansible-core>=2.16' hvac pytest pytest-xdist 'pytest-split==0.11.0'
 
       - name: Install the pinned collections
         if: steps.galaxy-cache.outputs.cache-hit != 'true'
         run: ansible-galaxy collection install -r requirements.yml -p .ansible/collections
-
-      - name: Verify the inventory the plays read
-        if: matrix.part == 1
-        env:
-          TOFU_INVENTORY_PATH: ${{ github.workspace }}/tests/fixtures/inventory.json
-          PROXMOX_SUBDOMAIN: apps.example.test
-        run: ansible-playbook tests/verify_inventory.yml
 
       - name: Run the tests
         run: >-
@@ -78,7 +122,7 @@ jobs:
 
   gate:
     name: Merge Gate
-    needs: [ci, contracts]
+    needs: [ci, inventory, contracts]
     if: ${{ always() && !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -91,5 +135,5 @@ jobs:
       - name: Check all results
         uses: re-actors/alls-green@b5b5b37504aa4183270bd3d855c52a67f212be35 # v1.3.0
         with:
-          allowed-skips: contracts
+          allowed-skips: inventory, contracts
           jobs: ${{ toJSON(needs) }}
