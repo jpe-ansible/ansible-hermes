@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.1](https://github.com/jpe-ansible/ansible-hermes/compare/v0.8.0...v0.8.1) (2026-12-26)
+
+
+### Performance Improvements
+
+* **ci:** reduce contract test job time ([#42](https://github.com/jpe-ansible/ansible-hermes/issues/42)) ([c2ff17d](https://github.com/jpe-ansible/ansible-hermes/commit/c2ff17db16e42d1969af5691baaa6d35cb0884d1))
+
 ## [0.8.0](https://github.com/jpe-ansible/ansible-hermes/compare/v0.7.1...v0.8.0) (2026-12-25)
 
 
