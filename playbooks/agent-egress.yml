@@ -55,6 +55,18 @@
           loop: "{{ hermes_agent_isolated_hosts }}"
           loop_control:
             loop_var: squid_isolated_host
+        - name: Read the parent login only for a profile with clients
+          ansible.builtin.include_role:
+            name: dryvist.homelab.openbao_secrets
+          vars:
+            openbao_secrets_domains:
+              - name: apps
+                required: true
+                paths: [apps/crawl4ai]
+            openbao_secrets_operator_domains: []
+            openbao_secrets_fail_when_unavailable: true
+            openbao_secrets_strict_reads: true
+          when: squid_public_web_active
         - name: Include squid role
           ansible.builtin.include_role:
             name: jacobpevans.platform.squid

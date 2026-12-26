@@ -26,7 +26,7 @@
           hindsight_group: [hindsight]
           squid_group: [squid]
           crawl4ai_group: [crawl4ai]
-          docs_index_group: [docs-index]
+          vpn_exit_group: [vpn-exit]
           ai_agent_pool_group: [ai-proxied]
           llm_gpu_group: [llm-gpu]
 

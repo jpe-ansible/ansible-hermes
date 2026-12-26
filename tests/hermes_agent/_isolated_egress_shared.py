@@ -21,6 +21,9 @@ MISSING_ENDPOINT_ERROR = "An isolated identity's proxy requires its client endpo
 INVALID_HOST_ERROR = 'Isolated egress requires a DNS hostname'
 # Each isolated identity reads the shared YouTrack URL leaf through its own AppRole.
 PRIMARY_SECRET_PATH = '/v1/config/data/youtrack/main'
+KV_MOUNT = yaml.safe_load((ROOT / 'inventory/group_vars/all/openbao_secrets/00-seed-vars.yml').read_text())[
+    'openbao_secrets_kv_mount']
+PROXY_SECRET_PATH = f'/v1/{KV_MOUNT}/data/apps/crawl4ai'
 
 
 def roster_domains():
@@ -41,11 +44,11 @@ def endpoint_store():
             elif path == '/v1/auth/token/lookup-self':
                 assert self.headers.get('X-Vault-Token') == 'fixture-approle-token'
                 status, data = 200, {'data': {'policies': ['fixture-reader']}}
-            elif path == PRIMARY_SECRET_PATH:
+            elif path in (PRIMARY_SECRET_PATH, PROXY_SECRET_PATH):
                 state['read_tokens'].append(self.headers.get('X-Vault-Token'))
                 assert self.headers.get('X-Vault-Token') == 'fixture-approle-token'
-                values = {field: state['data'][field]
-                          for field in ('YOUTRACK_MAIN_URL',) if field in state['data']}
+                field = 'YOUTRACK_MAIN_URL' if path == PRIMARY_SECRET_PATH else 'vpn_exit_proxy_password'
+                values = {field: state['data'][field]} if field in state['data'] else {}
                 status, data = state['status'], {'data': {'data': values, 'metadata': {}}}
             else:
                 status, data = 404, {'errors': ['Unexpected fixture path']}
@@ -93,17 +96,14 @@ def _verify_isolated_proxy_policy(tmp_path, endpoint_store, youtrack, valid, tag
                                   prepared=False, rendered=True, expected_error=None, second=None,
                                   notion=False):
     address, store = endpoint_store
-    store['data'] = dict(
-        YOUTRACK_MAIN_URL=youtrack,
-    )
+    store['data'] = dict(YOUTRACK_MAIN_URL=youtrack, vpn_exit_proxy_password='fixtureParent')
     defaults = role_defaults(GUEST_ROLE)
     defaults.update(yaml.safe_load((SQUID_ROLE / 'defaults/main.yml').read_text()))
     defaults.update(yaml.safe_load((ROOT / 'inventory/group_vars/squid_group.yml').read_text()))
     egress = yaml.safe_load((ROOT / 'inventory/group_vars/all/02-agent-egress.yml').read_text())
     install_hosts = egress['hermes_agent_install_egress_hosts']
-    defaults['hermes_agent_install_egress_hosts'] = install_hosts
-    defaults['hermes_agent_runtime_egress_hosts'] = egress['hermes_agent_runtime_egress_hosts']
-    defaults['hermes_agent_notion_api_host'] = egress['hermes_agent_notion_api_host']
+    for name in ('hermes_agent_install_egress_hosts', 'hermes_agent_runtime_egress_hosts', 'hermes_agent_notion_api_host'):
+        defaults[name] = egress[name]
     assert any(
         host == 'slack.com' or host.endswith('.slack.com')
         for host in (
@@ -127,7 +127,6 @@ def _verify_isolated_proxy_policy(tmp_path, endpoint_store, youtrack, valid, tag
         hermes_agent_bao="{{ undef('The proxy cannot use the agent play secret view') }}",
     )
     roster = roster_domains()
-    seed_vars = yaml.safe_load((ROOT / 'inventory/group_vars/all/openbao_secrets/00-seed-vars.yml').read_text())
     domain_groups = NativeEnvironment().from_string(
         roster['openbao_secrets_domain_groups']
     ).render(ai_agents={'example-tracker': {'container': 'fixture-tracker'},
@@ -137,7 +136,7 @@ def _verify_isolated_proxy_policy(tmp_path, endpoint_store, youtrack, valid, tag
         agent_guest_proxy_host='proxy.example.test', agent_guest_proxy_port=3128,
         agent_guest_no_proxy='{{ agent_guest_loopback_no_proxy }}',
         hermes_agent_isolated_openbao_host='secrets.example.test',
-        openbao_secrets_kv_mount=seed_vars['openbao_secrets_kv_mount'],
+        openbao_secrets_kv_mount=KV_MOUNT,
         openbao_secrets_youtrack_url_path=roster['openbao_secrets_youtrack_url_path'],
         openbao_secrets_domain_groups=domain_groups, openbao_secrets_active_groups=[],
         ansible_managed='fixture',
@@ -157,7 +156,7 @@ def _verify_isolated_proxy_policy(tmp_path, endpoint_store, youtrack, valid, tag
                                          **endpoints)} if second else {})}),
         ai_agent_pool_group=dict(hosts={'fixture-tracker': {}, 'fixture-ordinary': {}}),
         crawl4ai_group=dict(hosts={'fixture-fetcher': dict(container_mac='mac-05')}),
-        docs_index_group=dict(hosts={'fixture-exit': dict(container_ip='192.0.2.60')}),
+        vpn_exit_group=dict(hosts={'fixture-exit': dict(container_ip='192.0.2.60')}),
         squid_group=dict(hosts={'proxy-fixture': dict(ansible_connection='local')}),
     )))))
     prep, proxy_play = yaml.safe_load((ROOT / 'playbooks/agent-egress.yml').read_text())
@@ -173,7 +172,7 @@ def _verify_isolated_proxy_policy(tmp_path, endpoint_store, youtrack, valid, tag
     fetch['ansible.builtin.include_tasks'] = str(ROOT / 'playbooks' / fetch['ansible.builtin.include_tasks'])
     resolver = proxy_play['tasks'][0]['block'][2].copy()
     resolver['ansible.builtin.include_tasks'] = str(ROOT / 'playbooks' / resolver['ansible.builtin.include_tasks'])
-    tasks = [fetch, resolver]
+    tasks = [fetch, resolver, proxy_play['tasks'][0]['block'][3]]
     policy_assertions = [
         "'acl isolated_fixture_tracker_clients arp mac-01' in _squid",
         "'mac-02' not in _squid.split('acl isolated_fixture_tracker_clients arp ')[1].splitlines()[0]",
@@ -187,6 +186,7 @@ def _verify_isolated_proxy_policy(tmp_path, endpoint_store, youtrack, valid, tag
         "_squid.index('http_access deny public_web_clients public_web_denied')"
         " < _squid.index('http_access allow public_web_clients')",
         "'cache_peer 192.0.2.60 parent 8888' in _squid and 'never_direct allow public_web_clients' in _squid",
+        "_squid.count(' login=') == 1 and _squid is search('name=public_web_parent login=[a-z]+:fixtureParent')",
         "'http_access deny all' in _squid",
     ]
     if second:
@@ -220,7 +220,7 @@ def _verify_isolated_proxy_policy(tmp_path, endpoint_store, youtrack, valid, tag
         "('noproxy=' ~ agent_guest_loopback_no_proxy) in _npm",
     ])
     tasks += [
-        dict(name='Render the production proxy templates', **{'ansible.builtin.set_fact': dict(
+        dict(name='Render the production proxy templates', no_log=True, **{'ansible.builtin.set_fact': dict(
             _squid="{{ lookup('template', '" + str(SQUID_ROLE / 'templates/squid.conf.j2') + "') }}",
             _manager="{{ lookup('template', '" + str(GUEST_ROLE / 'templates/proxy/systemd-proxy.conf.j2')
                      + "') }}",
@@ -254,6 +254,7 @@ def _verify_isolated_proxy_policy(tmp_path, endpoint_store, youtrack, valid, tag
         + (['--tags', ','.join(tags)] if tags else []) + (['--limit', limit] if limit else []),
         env=dict(os.environ, ANSIBLE_LOCAL_TEMP=str(tmp_path / 'local'),
                  SECRET_STORE_ADDR=address,
+                 SECRET_STORE_APPS_ROLE_ID='fixture-apps', SECRET_STORE_APPS_SECRET_ID='fixture-apps-id',
                  OPENBAO_APPROLE_EXAMPLE_TRACKER_ROLE_ID='fixture-role-id',
                  OPENBAO_APPROLE_EXAMPLE_TRACKER_SECRET_ID='fixture-secret-id',
                  OPENBAO_APPROLE_EXAMPLE_ISOLATED_ROLE_ID='fixture-second-role-id',
@@ -269,22 +270,25 @@ def _verify_isolated_proxy_policy(tmp_path, endpoint_store, youtrack, valid, tag
     )
     expected_fetches = int(prepared) + int(rendered)
     expected_reads = expected_fetches * (1 + int(bool(second)))
-    actual_reads = sum(urlsplit(path).path in {PRIMARY_SECRET_PATH}
-                       for path in store['requests'])
-    assert actual_reads == expected_reads, result.stdout + result.stderr
+    paths = [urlsplit(path).path for path in store['requests']]
+    assert paths.count(PRIMARY_SECRET_PATH) == expected_reads, result.stdout + result.stderr
     logins = [{'role_id': 'fixture-role-id', 'secret_id': 'fixture-secret-id'}] + (
         [{'role_id': 'fixture-second-role-id', 'secret_id': 'fixture-second-secret-id'}] if second else [])
-    assert sorted(store['role_logins'], key=str) == sorted(logins * expected_fetches, key=str)
-    assert store['read_tokens'] == ['fixture-approle-token'] * expected_reads
+    proxy_reads = int(rendered and valid)
+    assert paths.count(PROXY_SECRET_PATH) == proxy_reads
+    apps = [{'role_id': 'fixture-apps', 'secret_id': 'fixture-apps-id'}] * proxy_reads
+    assert sorted(store['role_logins'], key=str) == sorted(logins * expected_fetches + apps, key=str)
+    assert store['read_tokens'] == ['fixture-approle-token'] * (expected_reads + proxy_reads)
     if valid:
         assert ('Check the identity boundary and shared environment' in result.stdout) is rendered
         preparation = result.stdout.split('PLAY [Verify isolated egress]')[0]
         assert ('Validate and project each isolated endpoint hostname' in preparation) is prepared
-    assert all(urlsplit(path).path in {
-        '/v1/sys/health', '/v1/auth/approle/login', PRIMARY_SECRET_PATH,
+    assert set(paths) <= {
+        '/v1/sys/health', '/v1/auth/approle/login', PRIMARY_SECRET_PATH, PROXY_SECRET_PATH,
         '/v1/auth/token/lookup-self',
-    } for path in store['requests'])
+    }
     assert 'fixture-password' not in result.stdout + result.stderr
+    assert 'fixtureParent' not in result.stdout + result.stderr
     assert 'fixture-private-token' not in result.stdout + result.stderr
     assert 'fixture-converge-token' not in result.stdout + result.stderr
     if expected_error:

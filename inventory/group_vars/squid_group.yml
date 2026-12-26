@@ -34,6 +34,11 @@ hermes_agent_notion_hosts: >-
   {%- endfor -%}
   {{ hosts }}
 
+# Match the role's client selection before it validates the profile arguments.
+squid_public_web_active: >-
+  {{ groups.get(squid_egress_profiles.public_web.group | default(''), [])
+     | map('extract', hostvars, 'container_mac') | reject('equalto', '') | list | length > 0 }}
+
 # One ACL group per firewall egress profile, keyed off the client's MAC address.
 # `group` is an inventory group that inventory/load_tofu.yml fills by tag, so a new
 # pool guest needs no edit here.
@@ -87,7 +92,11 @@ squid_egress_profiles:
   public_web:
     group: crawl4ai_group
     denied_destinations: "{{ squid_non_public_destinations }}"
-    parent: "{{ hostvars[groups['docs_index_group'][0]].container_ip }}:8888"
+    parent: "{{ hostvars[groups['vpn_exit_group'][0]].container_ip ~ ':8888' if squid_public_web_active else omit }}"
+    parent_login: >-
+      {{ 'outbound:' ~ (hostvars['localhost'].openbao_secrets_by_domain.apps.vpn_exit_proxy_password
+         | default(undef(), true) | mandatory('The parent proxy requires a password'))
+         if squid_public_web_active else omit }}
   ai_proxied:
     group: ai_agent_pool_group
     domains:

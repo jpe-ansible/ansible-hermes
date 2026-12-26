@@ -121,7 +121,7 @@
       "hostname": "docs-a",
       "mac": "docs-mac",
       "tags": [
-        "docs-index"
+        "vpn-exit"
       ]
     },
     "pool-a": {
