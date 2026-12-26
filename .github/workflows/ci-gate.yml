@@ -36,7 +36,7 @@ jobs:
     timeout-minutes: 10
     strategy:
       matrix:
-        part: [0, 1, 2, 3, 4, 5, 6, 7]
+        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
     env:
       ANSIBLE_COLLECTIONS_PATH: .ansible/collections
     steps:
@@ -71,15 +71,28 @@ jobs:
         run: ansible-playbook tests/verify_inventory.yml
 
       # The tests read the model registry the inventory check has checked out.
-      # Distribute collected tests so slow parametrized cases do not stay in one job.
+      # Split slow parametrized egress cases across the otherwise file-balanced jobs.
       - name: Run the tests
         env:
           PART: ${{ matrix.part }}
         run: |
-          find tests -name 'test_*.py' -print0 |
-            sort -z |
-            xargs -0 python -m pytest --collect-only -q > /tmp/collected-tests
-          awk -v part="$PART" '/^tests\/.*::/ { if (count++ % 8 == part) print }' /tmp/collected-tests > /tmp/test-nodes
+          heavy_test_file=tests/hermes_agent/test_isolated_egress_render.py
+          mapfile -t test_files < <(find tests -name 'test_*.py' | sort)
+          selected_files=()
+          for index in "${!test_files[@]}"; do
+            if [[ "${test_files[$index]}" != "$heavy_test_file" ]] && (( index % 16 == PART )); then
+              selected_files+=("${test_files[$index]}")
+            fi
+          done
+          selected_files+=("$heavy_test_file")
+          python -m pytest --collect-only -q "${selected_files[@]}" > /tmp/collected-tests
+          awk -v part="$PART" '
+            /^tests\/hermes_agent\/test_isolated_egress_render\.py::/ {
+              if (heavy_count++ % 16 == part) print
+              next
+            }
+            /^tests\/.*::/ { print }
+          ' /tmp/collected-tests > /tmp/test-nodes
           wc -l /tmp/test-nodes
           mapfile -t test_nodes < /tmp/test-nodes
           python -m pytest -q -n auto --durations=30 "${test_nodes[@]}"
