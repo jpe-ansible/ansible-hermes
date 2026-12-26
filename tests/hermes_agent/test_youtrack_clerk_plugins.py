@@ -220,6 +220,7 @@ def test_gateway_hides_clerk_plugin_toolsets_when_the_switch_is_off() -> None:
 def test_clerk_secret_paths_are_fetched_only_when_the_switch_is_on() -> None:
     base = [
         {"config": True, "service": "slack", "instance": "hermes"},
+        {"path": "apps/hermes-gw", "optional": True},
     ]
     gated = [
         {"zone": "int", "service": "youtrack", "instance": "youtrack-clerk", "access": "rw"},
