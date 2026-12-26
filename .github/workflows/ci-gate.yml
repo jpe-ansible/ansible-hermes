@@ -65,7 +65,7 @@ jobs:
           path: |
             .ansible/collections
             .ansible/ansible-llm
-          key: ansible-ci-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+          key: ansible-ci-v1-${{ runner.os }}-${{ github.run_id }}
 
   contracts:
     name: Contract Tests (${{ matrix.part }})
@@ -95,7 +95,7 @@ jobs:
           path: |
             .ansible/collections
             .ansible/ansible-llm
-          key: ansible-ci-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+          key: ansible-ci-v1-${{ runner.os }}-${{ github.run_id }}
           fail-on-cache-miss: true
 
       - name: Install Ansible and the test tools
