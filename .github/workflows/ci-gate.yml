@@ -36,7 +36,7 @@ jobs:
     timeout-minutes: 10
     strategy:
       matrix:
-        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+        part: [1, 2, 3, 4, 5]
     env:
       ANSIBLE_COLLECTIONS_PATH: .ansible/collections
     steps:
@@ -58,44 +58,21 @@ jobs:
           key: ansible-galaxy-v2-${{ runner.os }}-${{ hashFiles('requirements.yml') }}
 
       - name: Install Ansible and the test tools
-        run: uv pip install --system 'ansible-core>=2.16' hvac pytest pytest-xdist
+        run: uv pip install --system 'ansible-core>=2.16' hvac pytest pytest-xdist 'pytest-split==0.11.0'
 
       - name: Install the pinned collections
         if: steps.galaxy-cache.outputs.cache-hit != 'true'
         run: ansible-galaxy collection install -r requirements.yml -p .ansible/collections
 
       - name: Verify the inventory the plays read
+        if: matrix.part == 1
         env:
           TOFU_INVENTORY_PATH: ${{ github.workspace }}/tests/fixtures/inventory.json
           PROXMOX_SUBDOMAIN: apps.example.test
         run: ansible-playbook tests/verify_inventory.yml
 
-      # The tests read the model registry the inventory check has checked out.
-      # Split slow parametrized egress cases across the otherwise file-balanced jobs.
       - name: Run the tests
-        env:
-          PART: ${{ matrix.part }}
-        run: |
-          heavy_test_file=tests/hermes_agent/test_isolated_egress_render.py
-          mapfile -t test_files < <(find tests -name 'test_*.py' | sort)
-          selected_files=()
-          for index in "${!test_files[@]}"; do
-            if [[ "${test_files[$index]}" != "$heavy_test_file" ]] && (( index % 16 == PART )); then
-              selected_files+=("${test_files[$index]}")
-            fi
-          done
-          selected_files+=("$heavy_test_file")
-          python -m pytest --collect-only -q "${selected_files[@]}" > /tmp/collected-tests
-          awk -v part="$PART" '
-            /^tests\/hermes_agent\/test_isolated_egress_render\.py::/ {
-              if (heavy_count++ % 16 == part) print
-              next
-            }
-            /^tests\/.*::/ { print }
-          ' /tmp/collected-tests > /tmp/test-nodes
-          wc -l /tmp/test-nodes
-          mapfile -t test_nodes < /tmp/test-nodes
-          python -m pytest -q -n auto --durations=30 "${test_nodes[@]}"
+        run: python -m pytest -q -n auto --splits 5 --group "${{ matrix.part }}" --splitting-algorithm least_duration --durations=30
 
   gate:
     name: Merge Gate
