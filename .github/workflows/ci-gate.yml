@@ -28,15 +28,12 @@ jobs:
       runner_label: ubuntu-latest
       molecule: false
 
-  contracts:
-    name: Contract Tests (${{ matrix.part }})
+  inventory:
+    name: Verify inventory and share registry
     needs: ci
     if: needs.ci.outputs.ansible == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    strategy:
-      matrix:
-        part: [0, 1, 2]
     env:
       ANSIBLE_COLLECTIONS_PATH: .ansible/collections
     steps:
@@ -50,8 +47,8 @@ jobs:
         with:
           version: "latest"
 
-      - name: Install Ansible and the test tools
-        run: uv pip install --system 'ansible-core>=2.16' hvac pytest pytest-xdist
+      - name: Install Ansible and the inventory tools
+        run: uv pip install --system 'ansible-core>=2.16' hvac
 
       - name: Install the pinned collections
         run: ansible-galaxy collection install -r requirements.yml -p .ansible/collections
@@ -62,19 +59,56 @@ jobs:
           PROXMOX_SUBDOMAIN: apps.example.test
         run: ansible-playbook tests/verify_inventory.yml
 
-      # The tests read the model registry the inventory check has checked out.
-      # Every third test file, so the parts together run each file once.
+      - name: Save per-run Ansible inputs
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: |
+            .ansible/collections
+            .ansible/ansible-llm
+          key: ansible-ci-v1-${{ runner.os }}-${{ github.run_id }}
+
+  contracts:
+    name: Contract Tests (${{ matrix.part }})
+    needs: [ci, inventory]
+    if: needs.ci.outputs.ansible == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      matrix:
+        part: [1, 2, 3, 4, 5, 6]
+    env:
+      ANSIBLE_COLLECTIONS_PATH: .ansible/collections
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.14"
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "latest"
+
+      - name: Restore per-run Ansible inputs
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: |
+            .ansible/collections
+            .ansible/ansible-llm
+          key: ansible-ci-v1-${{ runner.os }}-${{ github.run_id }}
+          fail-on-cache-miss: true
+
+      - name: Install Ansible and the test tools
+        run: uv pip install --system 'ansible-core>=2.16' hvac pytest pytest-xdist 'pytest-split==0.11.0'
+
       - name: Run the tests
-        env:
-          PART: ${{ matrix.part }}
-        run: |
-          find tests -name 'test_*.py' | sort | awk -v part="$PART" 'NR % 3 == part' > /tmp/test-files
-          wc -l /tmp/test-files
-          xargs python -m pytest -q -n auto < /tmp/test-files
+        run: >-
+          python -m pytest -q -n auto --splits 6 --group "${{ matrix.part }}"
+          --splitting-algorithm least_duration --durations=30
 
   gate:
     name: Merge Gate
-    needs: [ci, contracts]
+    needs: [ci, inventory, contracts]
     if: ${{ always() && !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -87,5 +121,5 @@ jobs:
       - name: Check all results
         uses: re-actors/alls-green@b5b5b37504aa4183270bd3d855c52a67f212be35 # v1.3.0
         with:
-          allowed-skips: contracts
+          allowed-skips: inventory, contracts
           jobs: ${{ toJSON(needs) }}
