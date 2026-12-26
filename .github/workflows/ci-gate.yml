@@ -36,7 +36,7 @@ jobs:
     timeout-minutes: 10
     strategy:
       matrix:
-        part: [0, 1, 2, 3, 4, 5]
+        part: [0, 1, 2, 3, 4, 5, 6, 7]
     env:
       ANSIBLE_COLLECTIONS_PATH: .ansible/collections
     steps:
@@ -71,14 +71,16 @@ jobs:
         run: ansible-playbook tests/verify_inventory.yml
 
       # The tests read the model registry the inventory check has checked out.
-      # Each part takes every sixth test file, so the parts together run each file once.
+      # Distribute collected tests so slow parametrized cases do not stay in one job.
       - name: Run the tests
         env:
           PART: ${{ matrix.part }}
         run: |
-          find tests -name 'test_*.py' | sort | awk -v part="$PART" 'NR % 6 == part' > /tmp/test-files
-          wc -l /tmp/test-files
-          xargs python -m pytest -q -n auto --durations=30 < /tmp/test-files
+          find tests -name 'test_*.py' -print0 | sort -z | xargs -0 python -m pytest --collect-only -q > /tmp/collected-tests
+          awk -v part="$PART" '/^tests\/.*::/ { if (count++ % 8 == part) print }' /tmp/collected-tests > /tmp/test-nodes
+          wc -l /tmp/test-nodes
+          mapfile -t test_nodes < /tmp/test-nodes
+          python -m pytest -q -n auto --durations=30 "${test_nodes[@]}"
 
   gate:
     name: Merge Gate
