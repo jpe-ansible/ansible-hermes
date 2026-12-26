@@ -47,24 +47,10 @@ jobs:
         with:
           version: "latest"
 
-      - name: Cache Ansible Galaxy collections
-        id: galaxy-cache
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
-        with:
-          path: .ansible/collections
-          key: ansible-galaxy-v2-${{ runner.os }}-${{ hashFiles('requirements.yml') }}
-
-      - name: Cache the checked-out model registry
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
-        with:
-          path: .ansible/ansible-llm
-          key: ansible-llm-v1-${{ runner.os }}-${{ github.run_id }}
-
       - name: Install Ansible and the inventory tools
         run: uv pip install --system 'ansible-core>=2.16' hvac
 
       - name: Install the pinned collections
-        if: steps.galaxy-cache.outputs.cache-hit != 'true'
         run: ansible-galaxy collection install -r requirements.yml -p .ansible/collections
 
       - name: Verify the inventory the plays read
@@ -72,6 +58,14 @@ jobs:
           TOFU_INVENTORY_PATH: ${{ github.workspace }}/tests/fixtures/inventory.json
           PROXMOX_SUBDOMAIN: apps.example.test
         run: ansible-playbook tests/verify_inventory.yml
+
+      - name: Save per-run Ansible inputs
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: |
+            .ansible/collections
+            .ansible/ansible-llm
+          key: ansible-ci-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
 
   contracts:
     name: Contract Tests (${{ matrix.part }})
@@ -95,25 +89,17 @@ jobs:
         with:
           version: "latest"
 
-      - name: Cache Ansible Galaxy collections
-        id: galaxy-cache
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+      - name: Restore per-run Ansible inputs
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
-          path: .ansible/collections
-          key: ansible-galaxy-v2-${{ runner.os }}-${{ hashFiles('requirements.yml') }}
-
-      - name: Restore the checked-out model registry
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
-        with:
-          path: .ansible/ansible-llm
-          key: ansible-llm-v1-${{ runner.os }}-${{ github.run_id }}
+          path: |
+            .ansible/collections
+            .ansible/ansible-llm
+          key: ansible-ci-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+          fail-on-cache-miss: true
 
       - name: Install Ansible and the test tools
         run: uv pip install --system 'ansible-core>=2.16' hvac pytest pytest-xdist 'pytest-split==0.11.0'
-
-      - name: Install the pinned collections
-        if: steps.galaxy-cache.outputs.cache-hit != 'true'
-        run: ansible-galaxy collection install -r requirements.yml -p .ansible/collections
 
       - name: Run the tests
         run: >-
