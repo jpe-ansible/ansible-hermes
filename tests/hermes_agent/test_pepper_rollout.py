@@ -74,6 +74,9 @@ def test_pepper_secret_domain_is_selected_only_for_its_runtime(identities, run_t
         {'zone': 'ext-saas', 'service': 'grafana-cloud', 'instance': 'main', 'access': 'rw'},
         {'mount': seed_vars['openbao_secrets_kv_mount'], 'path': 'apps/pepper'},
     ]
+    own_key = {name: {'path': f'apps/{name}-gw', 'optional': True}
+               for name in ('pepper', 'donna', 'jarvis')}
+    expected_paths.append(own_key['pepper'])
     donna = [d for d in domains if d['name'] == 'donna']
     jarvis = [d for d in domains if d['name'] == 'jarvis']
     donna_slack_config_paths = [
@@ -102,7 +105,7 @@ def test_pepper_secret_domain_is_selected_only_for_its_runtime(identities, run_t
         donna_slack_config_path = {'config': True, 'service': 'slack', 'instance': 'donna'}
         if (domain['name'] == 'donna' and 'donna' in identities and selected
                 and donna_slack_config_path not in domain['paths']):
-            expected['paths'] = [*domain['paths'], donna_slack_config_path]
+            expected['paths'] = [*domain['paths'], donna_slack_config_path, own_key['donna']]
         jarvis_slack_config_path = {'config': True, 'service': 'slack', 'instance': 'jarvis'}
         if (domain['name'] == 'jarvis' and 'jarvis' in identities and selected
                 and jarvis_slack_config_path not in domain['paths']):
@@ -110,6 +113,7 @@ def test_pepper_secret_domain_is_selected_only_for_its_runtime(identities, run_t
                 *domain['paths'], jarvis_slack_config_path,
                 {'zone': 'int', 'service': 'homeassistant', 'instance': 'mcp', 'access': 'rw'},
                 {'zone': 'int', 'service': 'bambuddy', 'instance': 'mcp', 'access': 'rw'},
+                own_key['jarvis'],
             ]
         expected_static.append(expected)
     assert [d for d in domains if d['name'] in {s['name'] for s in static}] == expected_static

@@ -10,21 +10,25 @@ openbao_secrets_agent_extra_paths:
          {'config': true, 'service': 'slack', 'instance': 'pepper'},
          {'service': 'firecrawl', 'instance': 'pepper', 'access': 'ro'},
          {'zone': 'ext-saas', 'service': 'grafana-cloud', 'instance': 'main', 'access': 'rw'},
-         {'mount': openbao_secrets_kv_mount, 'path': 'apps/pepper'}
+         {'mount': openbao_secrets_kv_mount, 'path': 'apps/pepper'},
+         {'path': 'apps/pepper-gw', 'optional': true}
        ] }}
   donna: >-
     {{ [
-         {'config': true, 'service': 'slack', 'instance': 'donna'}
+         {'config': true, 'service': 'slack', 'instance': 'donna'},
+         {'path': 'apps/donna-gw', 'optional': true}
        ] }}
   jarvis: >-
     {{ [
          {'config': true, 'service': 'slack', 'instance': 'jarvis'},
          {'zone': 'int', 'service': 'homeassistant', 'instance': 'mcp', 'access': 'rw'},
-         {'zone': 'int', 'service': 'bambuddy', 'instance': 'mcp', 'access': 'rw'}
+         {'zone': 'int', 'service': 'bambuddy', 'instance': 'mcp', 'access': 'rw'},
+         {'path': 'apps/jarvis-gw', 'optional': true}
        ] }}
   hermes: >-
     {{ [
-         {'config': true, 'service': 'slack', 'instance': 'hermes'}
+         {'config': true, 'service': 'slack', 'instance': 'hermes'},
+         {'path': 'apps/hermes-gw', 'optional': true}
        ] + ([
          {'zone': 'int', 'service': 'youtrack', 'instance': 'youtrack-clerk', 'access': 'rw'},
          {'zone': 'ext-slack', 'service': 'youtrack-clerk', 'instance': 'main', 'access': 'rw'},
@@ -79,12 +83,8 @@ openbao_secrets_hermes_scoped_domains: >-
 
 # Each roster identity gets its own AppRole domain; the shared role derives its
 # OPENBAO_APPROLE_<NAME>_ROLE_ID/_SECRET_ID variables from the domain name.
-# The agentgateway-agent-keys reader domain covers every gateway key holder
-# (`ai_agent_gateway_key_fields`: roster agents plus registry callers enabled
-# for gateway keys), with one optional secret leaf each. Legacy callers use
-# apps/<caller>-gw; the override below declares callers using another mount.
-# The gateway role still asserts roster keys before it deploys; agent roles can
-# keep their direct path until a key is seeded.
+# The agentgateway-agent-keys domain has one optional leaf per gateway key holder,
+# apps/<caller>-gw unless overridden below. The gateway role asserts roster keys.
 # The agent-evals gateway key read stays off until the agentgateway-agent-keys
 # policy grants int agentgateway/agent-evals/rw.
 agentgateway_agent_evals_key_enabled: false
