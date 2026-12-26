@@ -76,7 +76,9 @@ jobs:
         env:
           PART: ${{ matrix.part }}
         run: |
-          find tests -name 'test_*.py' -print0 | sort -z | xargs -0 python -m pytest --collect-only -q > /tmp/collected-tests
+          find tests -name 'test_*.py' -print0 |
+            sort -z |
+            xargs -0 python -m pytest --collect-only -q > /tmp/collected-tests
           awk -v part="$PART" '/^tests\/.*::/ { if (count++ % 8 == part) print }' /tmp/collected-tests > /tmp/test-nodes
           wc -l /tmp/test-nodes
           mapfile -t test_nodes < /tmp/test-nodes
