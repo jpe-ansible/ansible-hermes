@@ -85,6 +85,8 @@ openbao_secrets_hermes_scoped_domains: >-
 # OPENBAO_APPROLE_<NAME>_ROLE_ID/_SECRET_ID variables from the domain name.
 # The agentgateway-agent-keys domain has one optional leaf per gateway key holder,
 # apps/<caller>-gw unless overridden below. The gateway role asserts roster keys.
+# The agent-evals gateway key read stays off until the agentgateway-agent-keys
+# policy grants int agentgateway/agent-evals/rw.
 agentgateway_agent_evals_key_enabled: false
 openbao_secrets_gateway_key_path_overrides:
   agent-evals:
