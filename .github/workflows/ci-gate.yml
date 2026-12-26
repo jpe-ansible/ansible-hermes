@@ -72,7 +72,9 @@ jobs:
         run: ansible-playbook tests/verify_inventory.yml
 
       - name: Run the tests
-        run: python -m pytest -q -n auto --splits 5 --group "${{ matrix.part }}" --splitting-algorithm least_duration --durations=30
+        run: >-
+          python -m pytest -q -n auto --splits 5 --group "${{ matrix.part }}"
+          --splitting-algorithm least_duration --durations=30
 
   gate:
     name: Merge Gate
