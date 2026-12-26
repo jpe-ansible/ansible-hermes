@@ -50,10 +50,18 @@ jobs:
         with:
           version: "latest"
 
+      - name: Cache Ansible Galaxy collections
+        id: galaxy-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: .ansible/collections
+          key: ansible-galaxy-v2-${{ runner.os }}-${{ hashFiles('requirements.yml') }}
+
       - name: Install Ansible and the test tools
         run: uv pip install --system 'ansible-core>=2.16' hvac pytest pytest-xdist
 
       - name: Install the pinned collections
+        if: steps.galaxy-cache.outputs.cache-hit != 'true'
         run: ansible-galaxy collection install -r requirements.yml -p .ansible/collections
 
       - name: Verify the inventory the plays read
@@ -70,7 +78,7 @@ jobs:
         run: |
           find tests -name 'test_*.py' | sort | awk -v part="$PART" 'NR % 3 == part' > /tmp/test-files
           wc -l /tmp/test-files
-          xargs python -m pytest -q -n auto < /tmp/test-files
+          xargs python -m pytest -q -n auto --durations=30 < /tmp/test-files
 
   gate:
     name: Merge Gate
