@@ -24,6 +24,7 @@ jobs:
       pull-requests: read
     uses: JacobPEvans/.github/.github/workflows/_ansible-ci.yml@v1
     with:
+      renovate_annotations: true
       full_suite: ${{ github.event_name == 'schedule' }}
       runner_label: ubuntu-latest
       molecule: false
