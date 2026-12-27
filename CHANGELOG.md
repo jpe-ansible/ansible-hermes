@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.2](https://github.com/jpe-ansible/ansible-hermes/compare/v0.8.1...v0.8.2) (2026-12-27)
+
+
+### Bug Fixes
+
+* **openbao_secrets:** let each named agent read its own gateway key ([#41](https://github.com/jpe-ansible/ansible-hermes/issues/41)) ([e01166d](https://github.com/jpe-ansible/ansible-hermes/commit/e01166d86442f2a12af82ac6e02d0ee34bfc842e))
+
 ## [0.8.1](https://github.com/jpe-ansible/ansible-hermes/compare/v0.8.0...v0.8.1) (2026-12-26)
 
 
