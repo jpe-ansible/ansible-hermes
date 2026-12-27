@@ -31,3 +31,12 @@ def test_inventory_selects_research_unless_tagged_youtrack_client():
             'grokipedia.com'} <= set(hosts)
     for host in hosts:
         assert re.fullmatch(r'[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+', host)
+
+
+def test_only_pepper_searches_through_the_router():
+    inventory = yaml.safe_load(
+        (ROOT / 'inventory/group_vars/hermes_agent_group/95-isolated.yml').read_text())
+    via_router = NativeEnvironment().from_string(inventory['hermes_agent_web_search_via_router'])
+    assert via_router.render(hermes_agent_identity='pepper') is True
+    assert via_router.render(hermes_agent_identity='donna') is False
+    assert via_router.render() is False
