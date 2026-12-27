@@ -40,10 +40,9 @@
         - hermes_runtime_install
     # Registry-backed defaults resolve in Hermes config, the runtime-install
     # brain assertions, and the cron/env/verify templates of the other
-    # components; both loaders carry every tag those run under. The catalog
-    # loader alone also carries hermes_patches: the goal-judge timeout the
-    # patch tasks render and verify resolves through the catalog, and nothing
-    # in the patches component reads the fabric registry.
+    # components; both loaders carry every tag those run under. They also carry
+    # hermes_patches: the patch tasks read the catalog, and the profile list,
+    # which the role reads under every tag, reads the fabric registry.
     - name: Load the shared model catalog
       ansible.builtin.import_tasks: tasks/load_model_catalog.yml
       tags:
@@ -62,6 +61,7 @@
       ansible.builtin.import_tasks: tasks/load_fabric_registry.yml
       tags:
         - hermes_runtime_install
+        - hermes_patches
         - hermes_content_scripts
         - hermes_config
         - hermes_profiles_env

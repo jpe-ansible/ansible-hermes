@@ -6,7 +6,6 @@ import pytest
 from jinja2 import Environment, FileSystemLoader
 from test_profile_contract import ROLE_ROOT, _defaults, _group_vars_all, _profiles
 
-NO_THINKING_PROFILE_NAMES = {"vikunja-nightly", "vikunja-nightly-acceptance"}
 # Inventory-enabled clerks; other key gates stay off.
 ENABLED_LOCKED_PROFILES = {"semaphore-converge", "vikunja-clerk", "web-reader", "youtrack-clerk", "zammad-clerk"}
 LOCKED_PROFILE_KEYS = {
@@ -41,7 +40,6 @@ def test_every_locked_profile_is_minimal_and_feature_gated(profile: dict) -> Non
         | ({"memory_enabled"} if "-clerk" in name and "memory_bank_id" in profile and not name.startswith("slack-") else set())
         | (YOU_TRACK_PLUGIN_KEYS if name == "youtrack-clerk" else set())
         | ({"plugins"} if name.startswith(("vikunja-clerk", "vikunja-windows", "zammad-clerk")) else set())
-        | ({"thinking"} if profile["name"] in NO_THINKING_PROFILE_NAMES else set())
         | ({"a2a"} if profile["name"] in A2A_SERVED_CLERKS else set())
         | ({"platform_hints"} if profile["name"] in A2A_SERVED_CLERKS else set())
         | ({"enable_toolsets", "toolsets"} if name == "web-reader" else set())
