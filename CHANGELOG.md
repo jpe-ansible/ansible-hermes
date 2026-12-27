@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.9.0](https://github.com/jpe-ansible/ansible-hermes/compare/v0.8.2...v0.9.0) (2026-12-27)
+
+
+### Features
+
+* **hermes:** authenticate the outbound proxy to the VPN exit ([#44](https://github.com/jpe-ansible/ansible-hermes/issues/44)) ([9318921](https://github.com/jpe-ansible/ansible-hermes/commit/9318921dd0663239d583a2dd89f10dcac48fa589))
+
 ## [0.8.2](https://github.com/jpe-ansible/ansible-hermes/compare/v0.8.1...v0.8.2) (2026-12-27)
 
 
