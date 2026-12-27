@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.9.1](https://github.com/jpe-ansible/ansible-hermes/compare/v0.9.0...v0.9.1) (2026-12-27)
+
+
+### Bug Fixes
+
+* **hermes:** load the model registry for the patches tag ([#49](https://github.com/jpe-ansible/ansible-hermes/issues/49)) ([386fe08](https://github.com/jpe-ansible/ansible-hermes/commit/386fe086412d25f74507583946c989118d39bf02))
+
 ## [0.9.0](https://github.com/jpe-ansible/ansible-hermes/compare/v0.8.2...v0.9.0) (2026-12-27)
 
 
