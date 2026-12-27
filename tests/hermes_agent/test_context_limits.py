@@ -60,6 +60,11 @@ def _render(template: str, limits: dict[str, Any], **overrides: Any) -> tuple[st
     env.filters["combine"] = combine
     env.filters["comment"] = lambda value: f"# {value}"
     defaults = role_defaults(ROLE_ROOT)
+    cron_toolsets = yaml.safe_load(
+        Environment()
+        .from_string(str(defaults["hermes_agent_cron_toolsets"]))
+        .render(hermes_agent_a2a_peers=[])
+    )
     context = {**_group_vars_all(), **defaults, **_RENDER_CONTEXT}
     context.update({
         "hermes_agent_context_limits": limits,
@@ -71,6 +76,7 @@ def _render(template: str, limits: dict[str, Any], **overrides: Any) -> tuple[st
         "hermes_agent_slack_bot_token": "",
         "hermes_agent_slack_app_token": "",
         "hermes_agent_a2a_peers": [],
+        "hermes_agent_cron_toolsets": cron_toolsets,
         "hermes_agent_webhook_enabled": False,
         "hermes_agent_webapp_enabled": False,
         "hermes_agent_webhook_secret": "",

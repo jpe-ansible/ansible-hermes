@@ -18,7 +18,7 @@ def test_pepper_router_policy_and_profile_exclusion():
     assert key['allowed_classes'] == ['local']
     assert key['tags'] == ['&zdr', '!free', '!retains', '&local']
     assert key['router_settings']['enable_tag_filtering'] is True
-    assert key['object_permission'] == {'mcp_servers': [], 'mcp_access_groups': [], 'agents': []}
+    assert key['object_permission'] == {'mcp_servers': ['crawl4ai'], 'mcp_access_groups': [], 'agents': []}
     assert 'zdr_only' not in key
     assert "not in (llm_router_agent_key_enabled" in defaults['_llm_router_hermes_profile_keys']
     core = yaml.safe_load((ROOT / 'inventory/group_vars/all/00-core.yml').read_text())

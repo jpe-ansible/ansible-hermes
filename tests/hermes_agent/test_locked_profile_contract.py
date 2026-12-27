@@ -24,10 +24,10 @@ ENABLED_LOCKED_PROFILES = {"semaphore-converge", "vikunja-clerk", "web-reader", 
 LOCKED_PROFILE_KEYS = {
     "name", "description", "mcp", "locked", "feature_gate", "soul_standalone_file"
 }
-YOU_TRACK_PLUGIN_KEYS = {"plugins", "enable_toolsets", "toolsets", "platform_hints"}
+YOU_TRACK_PLUGIN_KEYS = {"plugins", "enable_toolsets", "toolsets"}
 YOU_TRACK_PLUGINS = ["youtrack-tools", "youtrack-bulk", "clerk-envelope-guard"]
 YOU_TRACK_TOOLSETS = ["youtrack-tools", "youtrack-bulk"]
-A2A_SERVED_CLERKS = {"youtrack-clerk"}
+A2A_SERVED_CLERKS = {"vikunja-clerk", "youtrack-clerk", "zammad-clerk"}
 TRACKER_CLERK_BANKS = {
     "vikunja-clerk": "agent-main-vikunja",
     "youtrack-clerk": "agent-main-youtrack-clerk",
@@ -60,6 +60,8 @@ def test_every_locked_profile_is_minimal_and_feature_gated(profile: dict) -> Non
         | ({"plugins"} if name.startswith(("vikunja-clerk", "vikunja-windows", "zammad-clerk")) else set())
         | ({"thinking"} if profile["name"] in NO_THINKING_PROFILE_NAMES else set())
         | ({"a2a"} if profile["name"] in A2A_SERVED_CLERKS else set())
+        | ({"platform_hints"} if profile["name"] in A2A_SERVED_CLERKS else set())
+        | ({"enable_toolsets", "toolsets"} if name == "web-reader" else set())
         | ({"max_turns"} if name == "web-reader" else set())
     )
     assert len(profile["mcp"]) == 1
@@ -83,6 +85,7 @@ def test_every_locked_profile_is_minimal_and_feature_gated(profile: dict) -> Non
         return
     # Ansible's template lookup trims the newline after a block tag.
     env = Environment(loader=FileSystemLoader(ROLE_ROOT / "templates"), trim_blocks=True)
+    env.filters["bool"] = bool
     prompt = env.get_template(profile["soul_standalone_file"]).render()
     assert re.match(rf"You are {re.escape(profile['name'])}, a narrow \w+ agent\.", prompt)
     assert "\nRules:\n- " in prompt
@@ -130,7 +133,9 @@ def test_tracker_clerk_souls_are_verified_before_a_profile_uses_them() -> None:
 
 def test_clerk_is_declared_once_behind_its_own_switch() -> None:
     profile = _clerk()
-    assert set(profile) == LOCKED_PROFILE_KEYS | YOU_TRACK_PLUGIN_KEYS | {"memory_bank_id", "memory_enabled", "a2a"}
+    assert set(profile) == LOCKED_PROFILE_KEYS | YOU_TRACK_PLUGIN_KEYS | {
+        "memory_bank_id", "memory_enabled", "platform_hints", "a2a"
+    }
     assert profile["plugins"] == YOU_TRACK_PLUGINS
     assert profile["enable_toolsets"] == YOU_TRACK_TOOLSETS
     assert profile["toolsets"] == {

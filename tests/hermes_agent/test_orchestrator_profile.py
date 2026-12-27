@@ -13,19 +13,19 @@ from test_profile_contract import (
 )
 
 
-def test_orchestrator_is_the_only_profile_with_vikunja_and_has_a_bounded_soul() -> None:
+def test_orchestrator_uses_the_tracker_clerk_and_has_a_bounded_soul() -> None:
     defaults = _defaults()
     profiles = _profiles()
     orchestrator = next(profile for profile in profiles if profile["name"] == "orchestrator")
 
     assert orchestrator["description"] == (
-        "Kanban decomposition and assignment owner; reads the Vikunja backlog to assign work"
+        "Kanban decomposition and assignment owner; reads the Vikunja backlog through the tracker clerk"
     )
-    assert orchestrator["mcp"] == ["vikunja", "docs"]
-    assert orchestrator["env"] == ["vikunja"]
+    assert orchestrator["mcp"] == ["docs"]
+    assert orchestrator.get("env", []) == []
     assert orchestrator["skills"] == ["hermes_agent/github-issues-api"]
     readers = {profile["name"] for profile in profiles if "vikunja" in profile["mcp"]}
-    assert readers == {"orchestrator"}
+    assert readers == set()
     assert defaults["hermes_agent_kanban_orchestrator_profile"] == "orchestrator"
     assert defaults["hermes_agent_kanban_eligible_label"] == "hermes-eligible"
 
@@ -74,7 +74,7 @@ def test_profile_toolsets_are_scoped_and_orchestrator_has_kanban() -> None:
     ))
     assert "kanban" in orchestrator_config["platform_toolsets"]["cli"]
     assert "kanban" in orchestrator_config["platform_toolsets"]["cron"]
-    assert set(orchestrator_config["mcp_servers"]) == {"vikunja", "docs"}
+    assert set(orchestrator_config["mcp_servers"]) == {"docs"}
 
 
 def test_card_crons_get_kanban_only_through_their_per_job_toolsets() -> None:

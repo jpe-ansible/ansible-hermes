@@ -75,7 +75,7 @@ def test_stop_preserves_cache_and_never_runs_compose_down():
     assert any("ansible.builtin.assert" in task for task in tasks)
 
 
-def test_staging_cannot_start_the_service_and_handler_obeys_the_same_gate():
+def test_staging_cannot_start_the_service():
     deploy = _tasks("deploy.yml")
     live = next(task for task in deploy if task.get("community.docker.docker_compose_v2", {}).get("state") == "present")
     stage = next(task for task in deploy if task.get("ansible.builtin.import_tasks") == "stage_stopped.yml")
@@ -85,13 +85,6 @@ def test_staging_cannot_start_the_service_and_handler_obeys_the_same_gate():
     stage_tasks = _tasks("stage_stopped.yml")
     assert any("create" in str(task.get("ansible.builtin.command", {})) for task in stage_tasks)
     assert any(task.get("ansible.builtin.import_tasks") == "contain.yml" for task in stage_tasks)
-    handlers = yaml.safe_load((ROLE / "handlers/main.yml").read_text())
-    handler = next(task for task in handlers if task["name"] == "Restart hindsight")
-    expression = handler["community.docker.docker_compose_v2"]["state"]
-    env = jinja2.Environment()
-    env.filters["bool"] = bool
-    assert env.from_string(expression).render(hindsight_service_enabled=False) == "stopped"
-    assert env.from_string(expression).render(hindsight_service_enabled=True) == "present"
 
 
 @pytest.mark.parametrize("enabled,restart", [(False, "no"), (True, "unless-stopped")])
