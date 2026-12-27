@@ -59,12 +59,3 @@ def effective_backend_for_role(registry: list[dict], role: str) -> str:
     if role == "routine" and role_is_parked(registry, role):
         return backend_for_role(registry, "primary")
     return backend_for_role(registry, role)
-
-
-def backend_for_alias(registry: list[dict], alias: str) -> str:
-    """client_model_id of the enabled entry declaring this stable alias."""
-    return next(
-        entry["client_model_id"]
-        for entry in registry
-        if entry.get("enabled") and alias in entry.get("stable_aliases", [])
-    )

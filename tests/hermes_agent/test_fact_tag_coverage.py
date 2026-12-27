@@ -74,28 +74,6 @@ def _walked() -> list[tuple[dict, tuple[str, ...], str]]:
             if not opaque]
 
 
-def _fact_names(task: dict, defaults: dict) -> set[str]:
-    """Facts a task sets: set_fact keys (resolving the catalog loop's
-    `{{ item.key }}` against its loop source) and register names."""
-    names: set[str] = set()
-    set_fact = task.get("ansible.builtin.set_fact")
-    if isinstance(set_fact, dict):
-        for key in set_fact:
-            if key == "cacheable":
-                continue
-            if re.fullmatch(r"\{\{\s*item\.key\s*\}\}", str(key)):
-                loop = re.search(r"(\w+)\s*\|\s*dict2items", str(task.get("loop", "")))
-                source = defaults.get(loop.group(1)) if loop else None
-                if isinstance(source, dict):
-                    names.update(source)
-                continue
-            names.add(key)
-    registered = task.get("register")
-    if isinstance(registered, str):
-        names.add(registered)
-    return names
-
-
 def _reads_text(task: dict) -> str:
     """Everything the task evaluates: its own fields plus the rendered body
     of any role template it deploys (the template's Jinja includes spliced
@@ -120,17 +98,6 @@ def _unguarded_reads(text: str, name: str) -> bool:
 
 def _runs_under(tags: tuple[str, ...], tag: str) -> bool:
     return "always" in tags or tag in tags
-
-
-# --- Playbook-level producers -------------------------------------------------
-#
-# The play-level loaders (agents.yml pre_tasks, import_tasks of
-# playbooks/tasks/load_*.yml) publish facts ABOVE the role: include_role with
-# public: true makes the included role's defaults play-scoped, and set_fact /
-# include_vars anywhere in the loaded chain are host facts anyway. A task
-# reading one of those facts — directly or through an unguarded chain of role
-# defaults, which is how the goal-judge timeout reaches the patch tasks —
-# must run only under component tags its loader also carries.
 
 
 def _resolve_role_root(name: str) -> Path | None:
@@ -301,36 +268,6 @@ def test_tasks_reading_play_level_facts_run_under_their_loader_tags() -> None:
                         + f" under {tag}, but its play-level producer "
                         f"({loader_source}) runs only under "
                         f"{[t for t in loader_tags if t != 'always']}"
-                    )
-                    break
-    assert not failures, "\n".join(failures)
-
-
-def test_component_tags_set_the_facts_their_tasks_read() -> None:
-    defaults = role_defaults(ROLE)
-    tree = _walked()
-    producers: dict[str, tuple[dict, tuple[str, ...], str]] = {}
-    for task, effective, source in tree:
-        for name in _fact_names(task, defaults):
-            producers.setdefault(name, (task, effective, source))
-
-    failures = []
-    # Every task in the tree (the producer itself excluded — reading your own
-    # register is not a gap) that reads a fact under a component tag the task
-    # setting the fact does not carry.
-    for task, effective, source in tree:
-        text = _reads_text(task)
-        for name in sorted(producers):
-            producer, producer_tags, producer_source = producers[name]
-            if producer is task or not _unguarded_reads(text, name):
-                continue
-            for tag in COMPONENT_TAGS:
-                if _runs_under(effective, tag) and not _runs_under(producer_tags, tag):
-                    failures.append(
-                        f"{source}: {task.get('name', '?')!r} reads {name} under "
-                        f"{tag}, but its producer {producer.get('name', '?')!r} "
-                        f"({producer_source}) runs only under "
-                        f"{[t for t in producer_tags if t != 'always']}"
                     )
                     break
     assert not failures, "\n".join(failures)

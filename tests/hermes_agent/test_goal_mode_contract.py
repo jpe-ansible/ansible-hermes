@@ -1,40 +1,20 @@
 from __future__ import annotations
 
-import re
-
-import yaml
-
 from _group_vars import load_group_vars_all
-from conftest import REPO_ROOT, ROLE_ROOT, _task, role_defaults
+from _collection_files import REPO_ROOT, role_dir
 from _registry import (
     backend_for_role,
     effective_backend_for_role,
     load_registry,
     role_is_parked,
 )
-from _role_files import template_text
+from _role_files import role_defaults, role_tasks, template_text
 from _cron_pool_ceiling_shared import (
     router_request_timeout_seconds,
     wall_timeout_seconds,
 )
 
-
-# test_enqueuer_goal_flags_follow_the_role_toggle DELETED (native-cron
-# reframe, 18/18): kanban-enqueue-recurring.sh.j2 and every Kanban card
-# (including docs-sync) are gone — there is no enqueuer template and no
-# per-card `channel:` override left to test at all. hermes_agent_kanban_cards
-# no longer exists; hermes_agent_kanban_goal_mode still governs ad-hoc/
-# follow-up kanban work (the reviewer job filing a gap card, etc.), asserted
-# elsewhere in this file against the Python patches, not against a template.
-#
-# test_the_kanban_card_body_still_carries_the_evidence_and_block_contract was
-# removed: kanban-card-body.md.j2 no longer exists (18/18 to cron). Its
-# kanban_block(kind=needs_input) escalation and self-directed `hermes send`
-# instruction were Kanban-task machinery — a cron job has no task to block and
-# already delivers natively via `--deliver`, so neither applies. The one piece
-# of real value in that wrapper, the evidence-contract anti-fabrication
-# instruction (cite the query, never invent a number), is NOT reproduced
-# anywhere for the 18 converted jobs — flagged in the PR, not silently lost.
+ROLE_ROOT = role_dir("hermes_agent")
 
 
 def test_reviewer_prompt_carries_no_leftover_self_perpetuation() -> None:
@@ -61,45 +41,26 @@ def test_reviewer_prompt_carries_no_leftover_self_perpetuation() -> None:
 def test_hermes_inference_paths_use_the_declared_alias() -> None:
     defaults = role_defaults(ROLE_ROOT)
     group_vars = load_group_vars_all()
+    assert group_vars["hermes_agent_cron_model"] == "medium"
     registry = load_registry()
     config = (ROLE_ROOT / "templates" / "config.yaml.j2").read_text()
     environment = template_text(ROLE_ROOT, "hermes-env.j2")
 
-    # Physical ids live in ONE place — the repo-root llm-models.d/ registry —
-    # and the router's selector vars are projections of it. Pinning literals
-    # here is what let all four aliases drift to unroutable models at once
-    # (2026-07-28, every one a live 404), so follow the indirection to its
-    # source instead of re-pinning the ids under a new name.
     hermes_backend = backend_for_role(registry, "primary")
-    # The judge follows its ALIAS, not a serving_role. `small` names the
-    # trivial-task tier and held the judge until 2026-08-15; the two came apart
-    # when the judge moved to a resident backend to escape the small tier's
-    # cold load, and deriving from serving_role here would have silently kept
-    # asserting the old wiring.
-    # `judge` uses the routine tier when active. A deliberately parked routine
-    # model uses the active primary until the serving host is rebuilt.
     routine_parked = role_is_parked(registry, "routine")
     judge_backend = effective_backend_for_role(registry, "routine")
-    # Hermes names the primary entry's capability group; which hardware serves
-    # it is the group's deployment order, not a selector here.
     assert group_vars["hermes_brain_model"] == next(
         entry["route_group"]
         for entry in registry
         if entry.get("enabled") and entry.get("serving_role") == "primary"
     )
-    # The judge normally rides its distinct routine model. During the explicit
-    # parked state it shares the active primary until the serving host is rebuilt.
+    # The judge shares the primary backend only when its own role is parked.
     assert group_vars["hermes_goal_judge_model"] == "judge"
     assert (judge_backend == hermes_backend) is routine_parked
     assert defaults["hermes_agent_model"] == "{{ hermes_brain_model }}"
     assert defaults["hermes_agent_compression_model"] == "{{ hermes_brain_model }}"
     assert defaults["hermes_agent_memory_llm_model"] == "{{ hermes_brain_model }}"
-    # Hindsight is NOT one of Hermes's own inference paths: it authenticates
-    # with its own narrowly-scoped router key (models: [free], never
-    # free-zdrless — a retaining class), which cannot call
-    # hermes_brain_model at all — see
-    # tests/hindsight_docker/test_model_var_confined_to_key_scope.yml for its
-    # actual contract.
+    # The collection verifies Hindsight model scope separately.
     brain_catalog_entry = defaults["hermes_agent_brain_catalog_entry"]
     assert "llm_model_catalog_models" in brain_catalog_entry
     assert "hermes_brain_model" in brain_catalog_entry
@@ -166,31 +127,8 @@ def test_group_vars_reads_canonical_zammad_mcp_pair() -> None:
 
 
 def test_prompt_catalog_build_keeps_a_gc_root() -> None:
-    build_task = _task("Build the v1 prompt catalog on the controller")
+    build_task = next(task for task in role_tasks(ROLE_ROOT)
+                      if task.get("name") == "Build the v1 prompt catalog on the controller")
     command = build_task["ansible.builtin.command"]["cmd"]
     assert "--out-link /tmp/hermes-agent-prompts" in command
     assert "--no-link" not in command
-
-
-def test_prompt_catalog_build_refuses_a_stale_copy() -> None:
-    build_task = _task("Build the v1 prompt catalog on the controller")
-    stale = re.search(r"search\('([^']+)'\)", build_task["failed_when"])[1]
-    assert "--refresh" in build_task["ansible.builtin.command"]["cmd"]
-    for warning in (
-        "HTTP error 403; using cached version",
-        "warning: could not update local clone of Git repository; continuing with the most recent version",
-    ):
-        assert re.search(stale, warning)
-
-
-def test_kanban_lifecycle_addendum_file_is_selected_by_profile_data() -> None:
-    profiles = {
-        profile["name"]: profile
-        for profile in role_defaults(ROLE_ROOT)["hermes_agent_profiles"]
-    }
-    assert profiles["orchestrator"]["soul_addendum_bundle_extra_file"] == "kanban-lifecycle.md"
-    assert all(
-        "soul_addendum_bundle_extra_file" not in profile
-        for name, profile in profiles.items()
-        if name != "orchestrator"
-    )

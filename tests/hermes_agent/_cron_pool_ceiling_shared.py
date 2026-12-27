@@ -14,9 +14,7 @@ itself drifted from it.
 
 from __future__ import annotations
 
-import re
 import sys
-from pathlib import Path
 
 from jinja2 import Environment
 
@@ -25,12 +23,9 @@ from _role_files import role_defaults
 from _collection_files import role_dir
 
 ROLE_ROOT = role_dir("hermes_agent")
-REPO_ROOT = Path(__file__).resolve().parents[2]
 
 sys.path.insert(0, str(ROLE_ROOT.parents[1] / "plugins/filter"))
 from cron_schedule import cron_min_gap_minutes  # noqa: E402
-
-_VAR_REF = re.compile(r"^\{\{\s*(\w+)\s*\}\}$")
 
 
 def _resolve_schedule(raw: str, defaults: dict) -> str:
@@ -77,30 +72,6 @@ def min_job_interval_seconds(defaults: dict | None = None) -> int:
     defaults = defaults if defaults is not None else resolved_defaults()
     return int(
         _render(defaults["hermes_agent_cron_min_job_interval_seconds"], defaults)
-    )
-
-
-def render_wall_timeout_seconds(
-    min_interval_seconds: int, safety_factor: float, router_timeout_seconds: int
-) -> int:
-    """Render the real hermes_agent_cron_wall_timeout_seconds template text
-    against synthetic inputs, independent of live schedule data — the only
-    way to exercise BOTH branches of its `min()` cap on demand: at today's
-    real numbers the router-timeout branch is always the tighter one
-    (ai_router_request_timeout_seconds - 1 < the real min job interval), so
-    the safety-factor branch never binds in resolved_defaults()/
-    wall_timeout_seconds() and a broken factor would go uncaught there.
-    """
-    template = role_defaults(ROLE_ROOT)["hermes_agent_cron_wall_timeout_seconds"]
-    return int(
-        _render(
-            template,
-            {
-                "hermes_agent_cron_min_job_interval_seconds": min_interval_seconds,
-                "hermes_agent_cron_pool_safety_factor": safety_factor,
-                "ai_router_request_timeout_seconds": router_timeout_seconds,
-            },
-        )
     )
 
 

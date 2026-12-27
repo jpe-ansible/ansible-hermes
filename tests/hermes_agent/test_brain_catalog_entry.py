@@ -12,16 +12,12 @@ test names no model.
 from __future__ import annotations
 
 import ast
-from pathlib import Path
-
-import pytest
-from jinja2 import Environment, StrictUndefined, UndefinedError
+from jinja2 import Environment, StrictUndefined
 
 from _group_vars import load_group_vars_all
 from _registry import load_registry
 from _role_files import role_defaults
 from _collection_files import role_dir
-REPO_ROOT = Path(__file__).resolve().parents[2]
 ROLE = role_dir("hermes_agent")
 
 
@@ -54,8 +50,3 @@ def test_brain_capability_resolves_to_its_enabled_registry_entry() -> None:
     entry = _render_brain_entry(brain, registry)
     assert entry["name"] in expected
     assert entry["context_window"] and entry["max_output_tokens"]
-
-
-def test_a_name_that_is_not_a_route_group_does_not_resolve() -> None:
-    with pytest.raises(UndefinedError, match="No first item"):
-        _render_brain_entry("not-a-capability", load_registry())

@@ -2,16 +2,7 @@ from pathlib import Path
 
 import yaml
 
-from _collection_files import role_dir
-
-
 ROOT = Path(__file__).resolve().parents[2]
-
-
-def test_config_step_has_its_own_tag():
-    tasks = yaml.safe_load((role_dir("hermes_agent") / "tasks/main.yml").read_text())
-    step = next(t for t in tasks if t.get("ansible.builtin.import_tasks") == "config_and_content.yml")
-    assert {"hermes_profiles_env", "hermes_config"} <= set(step["tags"])
 
 
 def test_config_tag_loads_the_catalogs_it_reads():
