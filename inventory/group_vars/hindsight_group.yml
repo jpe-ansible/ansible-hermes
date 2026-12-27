@@ -13,9 +13,9 @@
 hindsight_docker_enable_auto_consolidation: true
 hindsight_docker_consolidation_reconcile_interval_seconds: 21600
 
-# Rerank time grows with the candidate count: measured on CPU, 0.1 to 0.4 seconds each.
-# Twenty keep a recall near the 8 seconds its callers wait.
-hindsight_docker_reranker_max_candidates: 20
+# Rerank time grows with the candidate count: measured on CPU, up to 0.7 seconds each.
+# Ten keep a recall under the 8 seconds its callers wait.
+hindsight_docker_reranker_max_candidates: 10
 
 # The guests hold one image at a time, so the group stays on the one they already have.
 hindsight_docker_image: >-
