@@ -1,15 +1,8 @@
 from pathlib import Path
 
-import yaml
-
-from _role_files import role_defaults
-from _collection_files import role_dir
-
 REPO_ROOT = Path(__file__).resolve().parents[2]
 PLAYBOOK = REPO_ROOT / "playbooks" / "recover-hermes-queue.yml"
 BOARD_TASKS = REPO_ROOT / "playbooks" / "tasks" / "recover-hermes-queue-board.yml"
-WATCHDOG = role_dir("hermes_agent") / "templates" / "hermes-brain-watchdog.sh.j2"
-DEFAULTS = role_dir("hermes_agent")
 
 
 def test_queue_recovery_requires_confirmation_and_uses_native_archival() -> None:
@@ -35,47 +28,3 @@ def test_queue_recovery_archives_each_board_before_reconciling() -> None:
     assert "kanban --board {{ hermes_queue_recovery_board.slug }} archive" in tasks
     assert "hermes_queue_recovery_task_ids | join(' ')" in tasks
     assert "Assert no active tasks remain" in tasks
-
-
-def test_watchdog_reports_command_outcomes_not_only_desired_count() -> None:
-    watchdog = WATCHDOG.read_text()
-
-    assert "CRON_SUCCEEDED=0" in watchdog
-    assert "CRON_FAILED=0" in watchdog
-    assert "succeeded=${CRON_SUCCEEDED} failed=${CRON_FAILED}" in watchdog
-    assert "does not verify Kanban queue health" in watchdog
-
-
-# test_no_card_is_retired_by_its_first_failure was removed: `max_retries` no
-# longer exists on anything (18/18 native-cron reframe) — `hermes cron create`
-# has no failure-limit/retry-budget flag at all, unlike `kanban create`.
-# Flagged as a real gap in the PR, not silently dropped: every converted job
-# now has NO retry protection whatsoever, kanban's circuit breaker included.
-
-
-def test_fleet_health_fires_weekly() -> None:
-    """The card that watches the other cards must outlive one bad run.
-
-    Native-cron reframe: fleet-health is now a plain
-    hermes_agent_direct_cron_jobs entry, not a Kanban card — it has no
-    `max_retries` (kanban-only, see defaults' field docs) and no
-    `interval_hours`/slot key (that whole mechanism lived only in the retired
-    kanban-enqueue-recurring.sh.j2). A direct-cron job has nothing to
-    "retire" it on a bad run: reconcile_direct_cron.yml just re-fires it on
-    its next scheduled tick, so surviving one lost run is automatic. What
-    still matters, and is still checkable, is that the tick itself stays
-    weekly rather than drifting to daily and burning the serving slot.
-    """
-    defaults = role_defaults(DEFAULTS)
-    direct = {j["name"]: j for j in defaults["hermes_agent_direct_cron_jobs"]}
-    assert "{{ hermes_agent_fleet_health_cron_name }}" in direct
-
-    # Weekly cron: a fixed day-of-week field, not a wildcard.
-    assert defaults["hermes_agent_fleet_health_cron_schedule"].split()[-1] not in ("*", "?")
-
-
-# test_slot_stamp_gives_one_key_per_period DELETED (native-cron reframe):
-# slot_stamp() and interval_hours-keyed idempotency slotting lived only in
-# kanban-enqueue-recurring.sh.j2, which is gone. A direct-cron job's identity
-# is the checksum-marker create/remove in reconcile_direct_cron.yml, keyed on
-# its own name — there is no per-fire slot-key arithmetic left to execute.

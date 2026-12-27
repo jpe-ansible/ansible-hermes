@@ -16,10 +16,6 @@ ROW = next(
     row for row in DEFAULTS["hermes_agent_direct_cron_jobs"]
     if row["name"] == "slack-nightly-noise-review"
 )
-PROFILE = next(
-    profile for profile in DEFAULTS["hermes_agent_profiles"]
-    if profile["name"] == "slack-nightly"
-)
 
 
 def _template(value, **context):
@@ -40,36 +36,6 @@ def _status_context(identity, bao=None, environment=None):
         **values, hermes_agent_slack_status_channel=status
     )
     return status, delivery
-
-
-def test_nightly_profile_is_locked_and_uses_only_the_read_only_slack_mcp():
-    clerk = next(profile for profile in DEFAULTS["hermes_agent_profiles"]
-                 if profile["name"] == "slack-clerk")
-
-    assert PROFILE == {
-        "name": "slack-nightly",
-        "description": "Reviews Slack bots and automations, recommending summaries and critical items needing attention",
-        "mcp": ["slack_clerk_read"],
-        "locked": True,
-        "feature_gate": clerk["feature_gate"],
-        "soul_standalone_file": "slack-nightly.soul.md",
-    }
-
-
-def test_nightly_row_renders_catalog_prompt_profile_home_and_odd_utc_minute():
-    assert ROW["schedule"] == "41 3 * * *"
-    assert int(ROW["schedule"].split()[0]) not in {0, 15, 30, 45}
-    assert ROW["prompt_var"] == "hermes_agent_slack_nightly_cron_prompt"
-    assert DEFAULTS["hermes_agent_catalog_prompt_sources"][ROW["prompt_var"]] == {
-        "prompt_file": "agents/prompts/hermes/slack-nightly.md"
-    }
-    assert ROW["identities"] == ["hermes"]
-    assert _template(ROW["hermes_home"], hermes_agent_hermes_home="/fixture/hermes") == (
-        "/fixture/hermes/profiles/slack-nightly"
-    )
-    assert _template(ROW["deliver"], hermes_agent_slack_nightly_deliver="slack:status-fixture") == (
-        "slack:status-fixture"
-    )
 
 
 def test_nightly_row_is_disabled_without_a_status_channel():

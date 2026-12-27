@@ -7,8 +7,10 @@ from typing import Any
 
 from jinja2 import Environment, FileSystemLoader
 
-from conftest import ROLE_ROOT
+from _collection_files import role_dir
 from _role_files import role_defaults
+
+ROLE_ROOT = role_dir("hermes_agent")
 
 
 def _jinja_env() -> Environment:

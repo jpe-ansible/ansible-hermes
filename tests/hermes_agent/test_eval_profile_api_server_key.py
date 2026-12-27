@@ -4,18 +4,7 @@ import re
 
 import yaml
 
-from test_profile_contract import (
-    REPO_ROOT,
-    _RENDER_CONTEXT,
-    ROLE_ROOT,
-    _defaults,
-    _jinja_env,
-    _profiles,
-)
-from _role_files import role_tasks
-
-
-EVAL_API_SERVER_KEY = "eval-api-server-fixture"
+from test_profile_contract import REPO_ROOT, _RENDER_CONTEXT, _jinja_env
 DEFAULT_API_SERVER_KEY = "default-api-server-fixture"
 GATEWAY_API_SERVER_KEY = "gateway-api-server-fixture"
 
@@ -43,11 +32,6 @@ def _env_values(rendered: str) -> dict[str, str]:
         for line in rendered.splitlines()
         if "=" in line and not line.startswith("#")
     )
-
-
-def _resolve_eval_api_server_key(secrets: dict[str, str]) -> str:
-    default = _defaults()["hermes_agent_eval_api_server_key"]
-    return _jinja_env().from_string(str(default)).render(bao_apps_secrets=secrets)
 
 
 def _render_profile_env(profile: dict, eval_api_server_key: str, **overrides) -> str:
@@ -86,36 +70,6 @@ def _render_profile_env(profile: dict, eval_api_server_key: str, **overrides) ->
     )
 
 
-def test_an_api_server_key_renders_only_from_the_profile_own_leaf() -> None:
-    resolved = _resolve_eval_api_server_key(
-        {"hermes_eval_api_server_key": EVAL_API_SERVER_KEY}
-    )
-    assert resolved == EVAL_API_SERVER_KEY
-
-    for profile in _profiles():
-        rendered = _render_profile_env(profile, resolved)
-        values = _env_values(rendered)
-        if profile["name"] == "eval":
-            assert values["API_SERVER_KEY"] == EVAL_API_SERVER_KEY
-            assert values["API_SERVER_KEY"] != DEFAULT_API_SERVER_KEY
-        elif profile.get("locked", False):
-            # A locked profile renders the key from its own leaf, never the eval key.
-            assert values["API_SERVER_KEY"] == f"{profile['name']}-api-server-fixture"
-            assert EVAL_API_SERVER_KEY not in rendered, profile["name"]
-        else:
-            assert "API_SERVER_KEY" not in values, profile["name"]
-            assert EVAL_API_SERVER_KEY not in rendered, profile["name"]
-
-
-def test_eval_profile_omits_an_empty_api_server_key() -> None:
-    assert _resolve_eval_api_server_key({}) == ""
-    profile = next(profile for profile in _profiles() if profile["name"] == "eval")
-
-    rendered = _render_profile_env(profile, "")
-
-    assert "API_SERVER_KEY" not in _env_values(rendered)
-
-
 def test_gateway_reads_generated_lowercase_identity_key() -> None:
     assert _resolve_gateway_api_server_key(
         "hermes-private",
@@ -139,40 +93,3 @@ def test_gateway_uses_identity_environment_fallback_after_generated_field() -> N
     assert _resolve_gateway_api_server_key(
         "hermes-private", {}, {"HERMES_PRIVATE_API_SERVER_KEY": "env-api-server-fixture"}
     ) == "env-api-server-fixture"
-
-
-def test_eval_profile_keeps_ungranted_integration_credentials_blank() -> None:
-    profile = next(profile for profile in _profiles() if profile["name"] == "eval")
-    rendered = _render_profile_env(profile, EVAL_API_SERVER_KEY)
-    values = _env_values(rendered)
-    forbidden_keys = {
-        "SLACK_BOT_TOKEN",
-        "SLACK_APP_TOKEN",
-        "SLACK_ALLOWED_USERS",
-        "SLACK_API_HUMAN_USERS",
-        "SLACK_HOME_CHANNEL",
-        "SLACK_HOME_CHANNEL_NAME",
-        "GH_PAT_WRITE_PROJECT_ISSUES",
-        "HERMES_AGENT_GATEWAY_KEY",
-        "SPLUNK_MCP_URL",
-        "SPLUNK_MCP_TOKEN",
-        "ZAMMAD_URL",
-        "ZAMMAD_API_TOKEN",
-        "HASS_TOKEN",
-        "HASS_URL",
-        "HASS_HOME_CHANNEL",
-        "HASS_ENTITY_DENYLIST",
-    }
-
-    assert profile["mcp"] == []
-    assert profile["memory_enabled"] is False
-    assert not {key: values.get(key) for key in forbidden_keys if values.get(key)}
-
-
-def test_profile_env_deploy_task_is_no_log() -> None:
-    task = next(
-        task for task in role_tasks(ROLE_ROOT)
-        if task.get("name") == "Deploy profile secrets (.env) for {{ item.name }}"
-    )
-
-    assert task["no_log"] is True

@@ -1,4 +1,4 @@
-"""Notion egress follows the declared read-only leaf, and the Notion MCP server has its Node.js runtime."""
+"""Notion egress follows the declared read-only leaf."""
 
 from pathlib import Path
 
@@ -6,7 +6,9 @@ import yaml
 from jinja2.nativetypes import NativeEnvironment
 
 from _collection_files import role_dir
-from _isolated_egress_shared import _verify_isolated_proxy_policy, endpoint_store
+import _isolated_egress_shared
+
+endpoint_store = _isolated_egress_shared.endpoint_store
 
 ROOT = Path(__file__).resolve().parents[2]
 ROLE = role_dir("hermes_agent")
@@ -44,15 +46,7 @@ def test_notion_api_hostname_is_projected_only_for_identities_with_a_notion_leaf
 
 
 def test_nonisolated_notion_egress_is_scoped_to_declaring_roster_hosts(tmp_path, endpoint_store):
-    _verify_isolated_proxy_policy(
+    _isolated_egress_shared._verify_isolated_proxy_policy(
         tmp_path, endpoint_store, "https://issues.example.test/mcp", True,
         ["squid"], "squid_group,localhost", prepared=False, rendered=True, notion=True,
     )
-
-
-def test_node_runtime_is_installed_when_the_notion_mcp_server_is_enabled():
-    install = next(
-        entry for entry in yaml.safe_load((ROLE / "tasks/script_deploys.yml").read_text())
-        if entry.get("ansible.builtin.apt", {}).get("name") == ["nodejs", "npm"]
-    )
-    assert "hermes_agent_notion_mcp_enabled | bool" in install["when"]

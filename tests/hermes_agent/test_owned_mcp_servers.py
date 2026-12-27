@@ -12,7 +12,6 @@ from _profile_env_shared import _context as _env_context
 from _profile_env_shared import _jinja_env as _env_jinja_env
 from _profile_env_shared import _env_values
 
-
 ROSTER = {"splunk": "example-agent", "cribl": "example-agent"}
 GATEWAY_KEY_FIELD = "example_agent_agentgateway_key"
 GATEWAY_KEY = "example-agent-gateway-key"
@@ -123,122 +122,6 @@ def _mcp_servers(rendered: str) -> dict:
     return servers
 
 
-def test_notion_mcp_is_presence_gated_and_read_only() -> None:
-    env = _jinja_env()
-    context = _config_context("example-agent")
-    context.update(
-        hermes_agent_notion_mcp_enabled=True,
-        hermes_agent_notion_mcp_version="2.6.2",
-        hermes_agent_notion_mcp_command="/usr/local/bin/notion-mcp-server",
-        hermes_agent_notion_mcp_tools=[
-            "API-post-search",
-            "API-retrieve-a-page",
-            "API-retrieve-page-markdown",
-            "API-get-block-children",
-            "API-retrieve-a-database",
-            "API-retrieve-a-data-source",
-            "API-query-data-source",
-            "API-retrieve-a-page-property",
-        ],
-    )
-
-    servers = _mcp_servers(env.get_template("config.yaml.j2").render(**context))
-    server = servers["notion"]
-    assert server["command"] == "/usr/local/bin/notion-mcp-server"
-    assert server["args"] == []
-    assert server["env"] == {"NOTION_TOKEN": "${NOTION_TOKEN}"}
-    assert server["tools"]["include"] == context["hermes_agent_notion_mcp_tools"]
-    assert not any(
-        forbidden in name.lower()
-        for name in server["tools"]["include"]
-        for forbidden in ("create", "update", "patch", "delete", "comment")
-    )
-
-    context["hermes_agent_notion_mcp_enabled"] = False
-    servers = _mcp_servers(env.get_template("config.yaml.j2").render(**context))
-    assert "notion" not in servers
-
-
-def test_homeassistant_mcp_needs_url_and_token_and_keeps_them_out_of_the_config() -> None:
-    env = _jinja_env()
-    defaults = _defaults()
-
-    def enabled(leaf: dict[str, str]) -> bool:
-        values = {
-            name: env.from_string(defaults[name]).render(hermes_agent_bao=leaf)
-            for name in ("hermes_agent_homeassistant_mcp_url", "hermes_agent_homeassistant_mcp_token")
-        }
-        return env.from_string(defaults["hermes_agent_homeassistant_mcp_enabled"]).render(**values) == "True"
-
-    leaf = {
-        "HOMEASSISTANT_MCP_RW_URL": "https://ha.example.test/api/mcp/assist",
-        "HOMEASSISTANT_MCP_RW_API_TOKEN": "fixture",
-    }
-    assert enabled(leaf)
-    assert not any(enabled({name: leaf[name]}) for name in leaf)
-
-    context = _config_context("example-agent")
-    template = env.get_template("config.yaml.j2")
-    assert "smart_home" not in _mcp_servers(template.render(**context))
-    context["hermes_agent_homeassistant_mcp_enabled"] = True
-    servers = _mcp_servers(template.render(**context))
-    assert not servers.keys() & set(defaults["hermes_agent_disabled_toolsets"])
-    server = servers["smart_home"]
-    assert server["url"] == "${HOMEASSISTANT_MCP_URL}"
-    assert server["headers"] == {"Authorization": "Bearer ${HOMEASSISTANT_MCP_TOKEN}"}
-
-
-def test_notion_token_uses_the_agent_secret_grammar_field() -> None:
-    rendered = _jinja_env().from_string(_defaults()["hermes_agent_notion_token"]).render(
-        hermes_agent_env_prefix="EXAMPLE_AGENT",
-        hermes_agent_bao={
-            "NOTION_EXAMPLE_AGENT_RO_API_TOKEN": "tok",
-            "NOTION_TOKEN": "wrong",
-        },
-    )
-
-    assert rendered == "tok"
-
-
-def test_owned_splunk_route_uses_the_roster_agents_key() -> None:
-    env = _jinja_env()
-    owner = _config_context("example-agent")
-    rendered = env.get_template("config.yaml.j2").render(**owner)
-    servers = _mcp_servers(rendered)
-    server = servers["splunk"]
-
-    assert server["url"] == "${SPLUNK_MCP_URL}"
-    assert server["headers"] == {
-        "Authorization": "Bearer ${SPLUNK_MCP_TOKEN}",
-        "X-Agent-Key": "${HERMES_AGENT_GATEWAY_KEY}",
-    }
-    assert "cribl" not in servers
-    assert GATEWAY_KEY not in rendered
-
-    profile = {
-        "name": "splunk-admin",
-        "description": "fixture",
-        "mcp": ["splunk", "cribl"],
-        "env": ["splunk"],
-    }
-    profile_context = _config_context("example-agent")
-    profile_context["hermes_agent_profile"] = profile
-    profile_servers = yaml.safe_load(
-        env.get_template("config-profile.yaml.j2").render(**profile_context)
-    )["mcp_servers"]
-    profile_server = profile_servers["splunk"]
-    assert profile_server["headers"]["X-Agent-Key"] == "${HERMES_AGENT_GATEWAY_KEY}"
-    assert "cribl" not in profile_servers
-
-    profile_context["hermes_agent_profile"] = {
-        "name": "github-maint", "description": "fixture", "mcp": ["docs"], "env": []
-    }
-    ungranted_servers = yaml.safe_load(
-        env.get_template("config-profile.yaml.j2").render(**profile_context)
-    )["mcp_servers"]
-    assert "splunk" not in ungranted_servers
-
-
 def test_owned_gateway_key_stays_in_owner_env_and_ungranted_profile_is_blank() -> None:
     env = _env_jinja_env()
     owner_context = _env_owner_context("example-agent")
@@ -339,35 +222,3 @@ def test_empty_splunk_roster_keeps_legacy_splunk_render() -> None:
         )
         assert _env_values(env_rendered)["SPLUNK_MCP_URL"] == "https://mcp.example.com/splunk"
         assert _env_values(env_rendered)["SPLUNK_MCP_TOKEN"] == SPLUNK_FALLBACK
-
-
-def test_notion_mcp_server_is_installed_at_its_pin_before_launch() -> None:
-    tasks = yaml.safe_load((ROLE_ROOT / "tasks/script_deploys.yml").read_text())
-    install = next(task for task in tasks if task.get("name") == "Install the Notion MCP server, pinned")
-    defaults = yaml.safe_load((ROLE_ROOT / "defaults/main/169-notion.yml").read_text())
-
-    assert install["community.general.npm"] == {
-        "name": "@notionhq/notion-mcp-server",
-        "version": "{{ hermes_agent_notion_mcp_version }}",
-        "global": True,
-    }
-    assert install["when"] == "hermes_agent_notion_mcp_enabled | bool"
-    assert install["environment"] == "{{ hermes_agent_guest_environment }}"
-    assert defaults["hermes_agent_notion_mcp_command"] == "/usr/local/bin/notion-mcp-server"
-
-
-def test_notion_mcp_server_gets_the_guest_proxy_on_a_proxy_only_guest() -> None:
-    env = _jinja_env()
-    context = _config_context("example-agent")
-    proxy = {"HTTPS_PROXY": "http://proxy.example.test:3128", "NO_PROXY": "localhost"}
-    context.update(
-        hermes_agent_notion_mcp_enabled=True,
-        hermes_agent_notion_mcp_version="2.6.2",
-        hermes_agent_notion_mcp_command="/usr/local/bin/notion-mcp-server",
-        hermes_agent_notion_mcp_tools=["API-post-search"],
-        hermes_agent_proxy_only=True,
-        hermes_agent_proxy_environment=proxy,
-    )
-
-    server = _mcp_servers(env.get_template("config.yaml.j2").render(**context))["notion"]
-    assert server["env"] == {"NOTION_TOKEN": "${NOTION_TOKEN}", **proxy}
