@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.9.2](https://github.com/jpe-ansible/ansible-hermes/compare/v0.9.1...v0.9.2) (2026-12-27)
+
+
+### Bug Fixes
+
+* **renovate:** track every version pin ([#50](https://github.com/jpe-ansible/ansible-hermes/issues/50)) ([2104a53](https://github.com/jpe-ansible/ansible-hermes/commit/2104a5357a3948ed5dba1f80e8f694b0dd5ffc2a))
+
+
+### Performance Improvements
+
+* **hindsight:** score 20 candidates per recall ([#51](https://github.com/jpe-ansible/ansible-hermes/issues/51)) ([2da7063](https://github.com/jpe-ansible/ansible-hermes/commit/2da7063e3143c5b280c52ae0ddba8b0e3381a548))
+
 ## [0.9.1](https://github.com/jpe-ansible/ansible-hermes/compare/v0.9.0...v0.9.1) (2026-12-27)
 
 
