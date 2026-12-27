@@ -200,7 +200,10 @@ def test_vikunja_mcp_uses_identity_stdio_or_keeps_gateway(identity: str, token: 
         assert "command" not in server
 
     env_source = (ROLE_ROOT / "templates/hermes-env.j2").read_text()
-    assert "VIKUNJA_API_TOKEN=" + "{{ hermes_agent_vikunja_bridge_token }}" in env_source
+    assert (
+        "VIKUNJA_API_TOKEN={{ hermes_agent_vikunja_bridge_token "
+        "if hermes_agent_vikunja_mcp_enabled | bool else '' }}"
+    ) in env_source
 
 
 def test_vikunja_profile_server_requires_a_credential_or_the_gateway_route() -> None:
