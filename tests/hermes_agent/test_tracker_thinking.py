@@ -1,4 +1,4 @@
-"""Batch tracker profiles send requests with Qwen thinking disabled; clerks and all others think."""
+"""Batch tracker profiles send requests with Qwen thinking disabled."""
 
 from __future__ import annotations
 
@@ -14,9 +14,7 @@ from test_vikunja_agent_profile_config import _render_profile
 
 NO_THINKING_PROFILE_NAMES = frozenset(
     {
-        "vikunja-triage",
         "vikunja-nightly",
-        "vikunja-triage-acceptance",
         "vikunja-nightly-acceptance",
     }
 )
@@ -68,7 +66,7 @@ def test_config_templates_render_supported_reasoning_effort() -> None:
     _, no_thinking_config = _render(
         "config-profile.yaml.j2",
         limits,
-        hermes_agent_profile=profiles["vikunja-triage"],
+        hermes_agent_profile=profiles["vikunja-nightly"],
     )
     assert no_thinking_config["agent"]["reasoning_effort"] == "none"
 

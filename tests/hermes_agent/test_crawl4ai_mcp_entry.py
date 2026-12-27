@@ -1,7 +1,4 @@
-"""The crawl4ai MCP client entry: off by default, switched by its own flag,
-dialed through the gateway /crawl4ai route like the task-tracker entry —
-the owning agent presents its gateway key, the gateway holds the upstream
-token."""
+"""The Crawl4AI MCP client entry uses the authenticated router endpoint."""
 
 from __future__ import annotations
 
@@ -11,7 +8,7 @@ import yaml
 from test_owned_mcp_servers import _config_context, _mcp_servers
 from test_profile_contract import _RENDER_CONTEXT, _defaults, _jinja_env
 
-URL = "https://mcp.example.com/crawl4ai"
+URL = "https://llm.example.com/mcp"
 TIMEOUT = _RENDER_CONTEXT["hermes_agent_mcp_tool_timeout_seconds"]
 PROFILE = {"name": "page-scout", "description": "fixture", "mcp": ["crawl4ai"], "env": []}
 
@@ -52,21 +49,16 @@ def _render_profile(profile: dict[str, Any], context: dict[str, Any]) -> str:
     )
 
 
-def test_entry_defaults_to_disabled_with_the_gateway_vhost_url() -> None:
+def test_entry_defaults_to_disabled_with_the_router_url() -> None:
     defaults = _defaults()
 
     assert defaults["hermes_agent_crawl4ai_mcp_enabled"] is False
     rendered_url = (
         _jinja_env()
         .from_string(defaults["hermes_agent_crawl4ai_mcp_url"])
-        .render(
-            lookup=lambda kind, name: "example-subdomain"
-            if name == "PROXMOX_SUBDOMAIN"
-            else "",
-            undef=lambda message: (_ for _ in ()).throw(ValueError(message)),
-        )
+        .render(hermes_agent_model_base_url=_RENDER_CONTEXT["hermes_agent_model_base_url"])
     )
-    assert rendered_url == "https://mcp.example-subdomain/crawl4ai"
+    assert rendered_url == URL
 
 
 def test_defaults_render_is_unchanged_with_the_entry_disabled() -> None:
@@ -97,18 +89,24 @@ def test_enabled_entry_without_ownership_sends_no_caller_key() -> None:
         "connect_timeout": 20,
         "skip_preflight": True,
         "url": URL,
+        "headers": {
+            "Authorization": "Bearer ${HERMES_AGENT_MODEL_API_KEY}",
+            "x-mcp-servers": "crawl4ai",
+        },
     }
-    assert "headers" not in servers["crawl4ai"]
 
 
-def test_owner_entry_sends_the_caller_key_in_config_and_profile() -> None:
+def test_owner_entry_uses_router_auth_in_config_and_profile() -> None:
     expected = {
         "timeout": TIMEOUT,
         "lazy": False,
         "connect_timeout": 20,
         "skip_preflight": True,
         "url": URL,
-        "headers": {"X-Agent-Key": "${HERMES_AGENT_GATEWAY_KEY}"},
+        "headers": {
+            "Authorization": "Bearer ${HERMES_AGENT_MODEL_API_KEY}",
+            "x-mcp-servers": "crawl4ai",
+        },
     }
 
     config = _config(
@@ -139,6 +137,10 @@ def test_profile_entry_needs_the_server_in_the_profile_mcp_list_and_the_flag() -
         "connect_timeout": 20,
         "skip_preflight": True,
         "url": URL,
+        "headers": {
+            "Authorization": "Bearer ${HERMES_AGENT_MODEL_API_KEY}",
+            "x-mcp-servers": "crawl4ai",
+        },
     }
 
     unflagged = _profile_context(hermes_agent_crawl4ai_mcp_url=URL)

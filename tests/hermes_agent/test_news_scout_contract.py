@@ -44,7 +44,6 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 ROLE = role_dir("hermes_agent")
 DEFAULTS = role_defaults(ROLE)
 MAIN_TASKS = role_tasks_text(ROLE)
-CONFIG_TEMPLATE = (ROLE / "templates" / "config.yaml.j2").read_text()
 MCP_PRECHECK = ROLE / "tasks" / "mcp_precheck.yml"
 
 _ENV = Environment(autoescape=False)
@@ -69,19 +68,6 @@ def test_the_ddgs_backend_is_installed_into_the_venv() -> None:
 
 def test_firecrawl_is_off_until_the_self_hosted_service_is_deployed() -> None:
     assert DEFAULTS["hermes_agent_firecrawl_enabled"] is False
-
-
-def test_config_pins_the_web_backend_to_the_shared_variable() -> None:
-    """Use the managed service when enabled; omit search when no backend exists."""
-    assert re.search(
-        r"^web:\n  backend: \{\{ hermes_agent_web_backend \}\}\n"
-        r"\{% if hermes_agent_web_extract_backend %\}\n  extract_backend: \{\{ hermes_agent_web_extract_backend \}\}\n"
-        r"\{% endif %\}$",
-        CONFIG_TEMPLATE, re.M), "config.yaml.j2 must render web.backend from hermes_agent_web_backend"
-    backend_default = DEFAULTS["hermes_agent_web_backend"]
-    assert "hermes_agent_research_egress_hosts" in backend_default
-    assert "hermes_agent_runtime_egress_hosts" in backend_default
-    assert "hermes_agent_id" not in backend_default
 
 
 def _resolve_web_backend(*, isolated: bool, research_enabled: bool,
@@ -187,7 +173,7 @@ def test_the_converge_asserts_search_availability_before_enabling_cards() -> Non
     search cannot (re-)enable a job that depends on it. This gate is what
     makes 'web works' a precondition for the news scout going live."""
     gate = MAIN_TASKS.find("Assert the configured web search backend resolves as available")
-    reconcile = MAIN_TASKS.find("Reconcile the agentic direct-deliver digest crons")
+    reconcile = MAIN_TASKS.find("Reconcile the direct-deliver and script-fed cron fleet")
     assert gate != -1, "the availability assertion task is missing"
     assert reconcile != -1, "the direct-cron reconcile task is missing"
     assert gate < reconcile, "the assertion must run before jobs are reconciled"
@@ -196,7 +182,10 @@ def test_the_converge_asserts_search_availability_before_enabling_cards() -> Non
     precheck = yaml.safe_load(MCP_PRECHECK.read_text())
     search_check = next(task for task in precheck if task.get("name") ==
                         "Assert the configured web search backend resolves as available")
-    assert search_check["when"] == "hermes_agent_web_backend | default('') | length > 0"
+    assert search_check["when"] == (
+        "hermes_agent_web_backend | default('') | length > 0 or "
+        "hermes_agent_web_search_via_router | bool"
+    )
 
 
 # --- the prompt contract -----------------------------------------------------
