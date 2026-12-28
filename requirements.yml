@@ -57,6 +57,7 @@ collections:
   - name: https://github.com/ansible-collections/community.proxmox.git
     type: git
     # First commit whose container connection supports pipelining: one `pct exec` per module, not five.
+    # renovate: ignore — no release has pipelining; pin the first one above 2.1.0 by its tag
     version: 7e97300ca3f29c51ff1fbc705ff557c68f088149
   - name: https://github.com/ansible-collections/community.general.git
     type: git
