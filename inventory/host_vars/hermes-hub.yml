@@ -4,9 +4,11 @@
 hermes_agent_capabilities:
   memory_gateway: false
   shared_github: false
-  # With hermes_agent_disabled_toolsets, every toolset of the pinned Hermes version.
+  # With hermes_agent_disabled_toolsets, every toolset of the pinned Hermes release. platform_toolsets alone
+  # does not hold: Hermes adds native toolsets to an empty list, and a platform without a list gets its default.
   denied_toolsets:
     - a2a
+    - bot_room
     - browser
     - catalog
     - clarify

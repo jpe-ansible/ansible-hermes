@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import ast
+from urllib.request import urlopen
+
 import pytest
 import yaml
 from ansible.inventory.manager import InventoryManager
@@ -15,13 +18,25 @@ from test_owned_mcp_servers import _config_context
 from test_profile_contract import _defaults, _jinja_env
 
 HUB_VARS = yaml.safe_load((REPO_ROOT / "inventory/host_vars/hermes-hub.yml").read_text())
-# tools/toolsets.py of the pinned Hermes version, without its bundles and the empty bot_room.
-UPSTREAM_TOOLSETS = {
-    "browser", "catalog", "clarify", "code_execution", "computer_use", "connections", "context_engine",
-    "cronjob", "delegation", "desktop_ui", "discord", "discord_admin", "file", "image_gen", "kanban",
-    "memory", "onboarding", "project", "search", "session_search", "skills", "terminal", "todo", "tts",
-    "video", "video_gen", "vision", "web", "x_search",
-}
+
+
+def _pinned_toolsets() -> set[str]:
+    """Return every toolset of the Hermes release that the role pins, without the bundles made of other toolsets."""
+    tag = f"v{_defaults()['hermes_agent_version']}"
+    url = f"https://raw.githubusercontent.com/NousResearch/hermes-agent/{tag}/tools/toolsets.py"
+    with urlopen(url, timeout=20) as response:
+        module = ast.parse(response.read())
+    table = next(
+        node.value
+        for node in module.body
+        if isinstance(node, ast.Assign) and ast.unparse(node.targets[0]) == "TOOLSETS"
+    )
+    return {
+        key.value
+        for key, spec in zip(table.keys, table.values, strict=True)
+        if not key.value.startswith("hermes-")
+        and not {"includes", "posture"} & {keyword.arg for keyword in spec.keywords}
+    }
 
 
 @pytest.fixture
@@ -60,7 +75,7 @@ def test_proxy_admits_only_the_other_agents_and_the_sign_in(hub):
     assert hub("{{ hermes_agent_research_egress_hosts }}") == ["agent.example.test", "authelia.example.test"]
 
 
-def test_rendered_config_denies_every_toolset():
+def test_rendered_config_denies_every_toolset_of_the_pinned_release():
     context = _config_context("hermes-hub") | HUB_VARS | {
         "hermes_agent_is_isolated": True,
         "hermes_agent_api_server_key": "fixture-key",
@@ -83,7 +98,8 @@ def test_rendered_config_denies_every_toolset():
     }
     rendered = yaml.safe_load(_jinja_env().get_template("config.yaml.j2").render(**context))
     denied = set(rendered["agent"]["disabled_toolsets"])
-    assert UPSTREAM_TOOLSETS <= denied
+    # An allow-list is not enough: Hermes adds a platform's native toolsets even to an empty one.
+    assert _pinned_toolsets() - denied == set()
     assert all(set(toolsets) <= denied for toolsets in rendered["platform_toolsets"].values())
     assert not rendered.get("mcp_servers")
     assert not rendered.get("a2a_agents")
