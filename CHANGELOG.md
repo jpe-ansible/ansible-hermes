@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.11.0](https://github.com/jpe-ansible/ansible-hermes/compare/v0.10.0...v0.11.0) (2026-12-28)
+
+
+### Features
+
+* **hermes:** search the web through the router for Pepper ([#58](https://github.com/jpe-ansible/ansible-hermes/issues/58)) ([4e0e060](https://github.com/jpe-ansible/ansible-hermes/commit/4e0e060901b5f0628dc8f79dac0a82fe636f3445))
+
 ## [0.10.0](https://github.com/jpe-ansible/ansible-hermes/compare/v0.9.3...v0.10.0) (2026-12-28)
 
 
