@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.11.2](https://github.com/jpe-ansible/ansible-hermes/compare/v0.11.1...v0.11.2) (2026-12-28)
+
+
+### Bug Fixes
+
+* pin the released container collection again ([#70](https://github.com/jpe-ansible/ansible-hermes/issues/70)) ([677ce0a](https://github.com/jpe-ansible/ansible-hermes/commit/677ce0ac9ec5b9de3a53207e78138176ec1b67bb))
+
 ## [0.11.1](https://github.com/jpe-ansible/ansible-hermes/compare/v0.11.0...v0.11.1) (2026-12-28)
 
 
