@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.11.1](https://github.com/jpe-ansible/ansible-hermes/compare/v0.11.0...v0.11.1) (2026-12-28)
+
+
+### Performance Improvements
+
+* send each module to a container in one call ([#68](https://github.com/jpe-ansible/ansible-hermes/issues/68)) ([5e92a97](https://github.com/jpe-ansible/ansible-hermes/commit/5e92a97d02fbda36c3ab73c7c7ca8f2d48604a16))
+
 ## [0.11.0](https://github.com/jpe-ansible/ansible-hermes/compare/v0.10.0...v0.11.0) (2026-12-28)
 
 
