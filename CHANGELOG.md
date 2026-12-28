@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.10.0](https://github.com/jpe-ansible/ansible-hermes/compare/v0.9.3...v0.10.0) (2026-12-28)
+
+
+### Features
+
+* **hermes:** name the saved searches of the daily Splunk reviews ([#64](https://github.com/jpe-ansible/ansible-hermes/issues/64)) ([45268b2](https://github.com/jpe-ansible/ansible-hermes/commit/45268b2d16bb0efb5ba2a8ed0e754aa2642f28d6))
+
 ## [0.9.3](https://github.com/jpe-ansible/ansible-hermes/compare/v0.9.2...v0.9.3) (2026-12-27)
 
 
