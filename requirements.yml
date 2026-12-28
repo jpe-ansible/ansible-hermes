@@ -56,7 +56,8 @@ collections:
   # The connection to a container that does not answer over ssh.
   - name: https://github.com/ansible-collections/community.proxmox.git
     type: git
-    version: db51fb20d0188635f8a411e28acbdf87d08d0def # 2.1.0
+    # First commit whose container connection supports pipelining: one `pct exec` per module, not five.
+    version: 7e97300ca3f29c51ff1fbc705ff557c68f088149
   - name: https://github.com/ansible-collections/community.general.git
     type: git
     version: cc761228a823927e5e9e85a6d8b0683aa0269ddd # 14.1.0
