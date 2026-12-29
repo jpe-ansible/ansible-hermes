@@ -125,6 +125,7 @@ _openbao_secrets_static_domains_fleet:
       - {path: apps/hermes-private, optional: true}
       - {path: apps/hermes-splunk-admin, optional: true}
       - {path: apps/hermes-homelab-admin, optional: true}
+      - {path: apps/homelab-check, optional: true}
       - {path: apps/hermes-github-maint, optional: true}
       - {path: apps/agy, optional: true}
       - {path: apps/donna, optional: true}
