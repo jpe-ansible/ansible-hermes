@@ -37,4 +37,3 @@ hermes_agent_kanban_max_in_progress_per_profile: >-
 hermes_agent_context7_mcp_enabled: "{{ not (hermes_agent_isolated | bool) }}"
 hermes_agent_docs_mcp_enabled: "{{ not (hermes_agent_isolated | bool) }}"
 hermes_agent_grep_mcp_enabled: "{{ not (hermes_agent_isolated | bool) }}"
-hermes_agent_vikunja_mcp_enabled: "{{ not (hermes_agent_isolated | bool) }}"
