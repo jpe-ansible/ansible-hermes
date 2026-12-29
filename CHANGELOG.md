@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.12.0](https://github.com/jpe-ansible/ansible-hermes/compare/v0.11.2...v0.12.0) (2026-12-29)
+
+
+### Features
+
+* **hermes:** let Pepper reach the tool gateway ([#78](https://github.com/jpe-ansible/ansible-hermes/issues/78)) ([f1175a3](https://github.com/jpe-ansible/ansible-hermes/commit/f1175a342c4e446be6ba07527246b763b8c5496b))
+
 ## [0.11.2](https://github.com/jpe-ansible/ansible-hermes/compare/v0.11.1...v0.11.2) (2026-12-28)
 
 
