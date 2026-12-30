@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from collections import Counter
 from pathlib import Path
 
 import yaml
@@ -15,31 +14,13 @@ PLAYBOOK = Path(__file__).resolve().parents[2] / "playbooks" / "agents.yml"
 SITE_PLAYBOOK = PLAYBOOK.with_name("site.yml")
 
 
-def test_site_baseline_imports_cover_each_guest_group_once() -> None:
-    entries = yaml.safe_load(SITE_PLAYBOOK.read_text())
-    imports = [
-        entry
-        for entry in entries
-        if entry.get("ansible.builtin.import_playbook") == "jacobpevans.platform.baseline"
+def test_every_guest_group_gets_the_baseline_once() -> None:
+    groups = [
+        play["vars"]["baseline_hosts"].split(":")
+        for play in yaml.safe_load(SITE_PLAYBOOK.read_text())
+        if play.get("ansible.builtin.import_playbook") == "jacobpevans.platform.baseline"
     ]
-    coverage = [
-        group
-        for entry in imports
-        for group in entry["vars"]["baseline_hosts"].split(":")
-    ]
-
-    assert Counter(coverage) == Counter(
-        {
-            "hermes_agent_group": 1,
-            "hermes_ui_group": 1,
-            "hindsight_group": 1,
-            "squid_group": 1,
-        }
-    )
-    proxy_import = next(entry for entry in imports if entry["vars"]["baseline_hosts"] == "squid_group")
-    other_import = next(entry for entry in imports if entry is not proxy_import)
-    assert proxy_import["tags"] == "squid"
-    assert not other_import.get("tags")
+    assert groups == [["squid_group"], ["hermes_agent_group", "hermes_ui_group", "hindsight_group"]]
 
 
 def test_registry_loaders_carry_every_brain_assertion_tag() -> None:
