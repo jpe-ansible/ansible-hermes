@@ -41,12 +41,15 @@ def test_every_locked_profile_is_minimal_and_feature_gated(profile: dict) -> Non
         | ({"memory_enabled"} if "-clerk" in name and "memory_bank_id" in profile and not name.startswith("slack-") else set())
         | (YOU_TRACK_PLUGIN_KEYS if name == "youtrack-clerk" else set())
         | ({"plugins"} if name.startswith(("vikunja-clerk", "vikunja-windows", "zammad-clerk")) else set())
-        | ({"a2a"} if name in A2A_SERVED_CLERKS | A2A_SERVED_READERS else set())
+        | ({"a2a"} if name in A2A_SERVED_CLERKS | A2A_SERVED_READERS | {"vikunja-clerk-inbox"} else set())
         | ({"platform_hints"} if profile["name"] in A2A_SERVED_CLERKS else set())
         | ({"enable_toolsets", "toolsets"} if name == "web-reader" else set())
         | ({"max_turns"} if name == "web-reader" else set())
         | ({"plugins", "toolsets"} if name == "homelab-check" else set())
     )
+    # The a2a row is the address of a served profile; it gives the profile no tool. The Inbox clerk serves its one tool.
+    if name == "vikunja-clerk-inbox":
+        assert profile["a2a"]["advertised_toolsets"] == profile["mcp"] == ["vikunja_inbox"]
     # The homelab check reads four sources, every other locked profile one.
     assert len(profile["mcp"]) == (4 if name == "homelab-check" else 1)
     gate = (
