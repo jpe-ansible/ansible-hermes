@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.12.1](https://github.com/jpe-ansible/ansible-hermes/compare/v0.12.0...v0.12.1) (2026-12-30)
+
+
+### Bug Fixes
+
+* **hermes:** run the repository crawl only where the inventory names it ([#80](https://github.com/jpe-ansible/ansible-hermes/issues/80)) ([f1f1e19](https://github.com/jpe-ansible/ansible-hermes/commit/f1f1e19d332f1726d88b87f673b252378d3b2174))
+
 ## [0.12.0](https://github.com/jpe-ansible/ansible-hermes/compare/v0.11.2...v0.12.0) (2026-12-29)
 
 
