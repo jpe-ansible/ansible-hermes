@@ -75,11 +75,16 @@
   tags: squid
 
 # The memory service comes before the agents that call it.
-- name: Configure Hindsight
-  ansible.builtin.import_playbook: hindsight.yml
-
 - name: Prepare the isolated agents' egress
   ansible.builtin.import_playbook: agent-egress.yml
+
+- name: Configure the baseline of the agents, their UI, and memory guest
+  ansible.builtin.import_playbook: jacobpevans.platform.baseline
+  vars:
+    baseline_hosts: hermes_agent_group:hermes_ui_group:hindsight_group
+
+- name: Configure Hindsight
+  ansible.builtin.import_playbook: hindsight.yml
 
 - name: Configure the agents and their web UI
   ansible.builtin.import_playbook: agents.yml
