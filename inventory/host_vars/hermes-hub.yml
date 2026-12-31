@@ -1,0 +1,46 @@
+---
+# The hub shows every agent's Webapp and acts on nothing, so it loads no tool. Its identity and its
+# isolated posture come from the published inventory. A value set here would override them.
+hermes_agent_capabilities:
+  memory_gateway: false
+  shared_github: false
+  # With hermes_agent_disabled_toolsets, every toolset of the pinned Hermes release. platform_toolsets alone
+  # does not hold: Hermes adds native toolsets to an empty list, and a platform without a list gets its default.
+  denied_toolsets:
+    - a2a
+    - bot_room
+    - browser
+    - catalog
+    - clarify
+    - code_execution
+    - context_engine
+    - cronjob
+    - delegation
+    - desktop_ui
+    - file
+    - kanban
+    - memory
+    - messaging
+    - onboarding
+    - project
+    - search
+    - session_search
+    - skills
+    - stt
+    - terminal
+    - todo
+    - vision
+    - web
+hermes_agent_a2a_inbound_enabled: false
+hermes_agent_a2a_peers: []
+hermes_agent_direct_cron_jobs: []
+hermes_agent_slack_app_token: ""
+hermes_agent_slack_bot_token: ""
+# The proxy admits the other agents and the sign-in service in place of the research sites.
+hermes_agent_research_egress_hosts: >-
+  {{ groups['hermes_agent_group'] | difference([inventory_hostname])
+     | map('extract', hostvars, 'hostname') | map('regex_replace', '$', '.' ~ ai_subdomain) | list
+     + ['authelia.' ~ ai_subdomain] }}
+# The browser check needs a page on a host that this guest may reach.
+hermes_agent_verify_browser_use_research_url: https://nodejs.org/en/about
+hermes_agent_verify_browser_use_research_markers: [node.js]
