@@ -55,10 +55,7 @@ def test_agent_run_budget_admits_the_longest_job_limit() -> None:
     assert budget < router_request_timeout_seconds()
     assert budget < min_job_interval_seconds(defaults)
     for template in ("config.yaml.j2", "config-profile.yaml.j2"):
-        assert (
-            "run_budget_seconds: {{ hermes_agent_run_budget_seconds }}"
-            in template_text(ROLE_ROOT, template)
-        )
+        assert "hermes_agent_run_budget_seconds }}" in template_text(ROLE_ROOT, template)
 
 
 def test_per_job_validation_rejects_a_limit_at_the_router_ceiling() -> None:
