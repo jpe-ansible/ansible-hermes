@@ -81,6 +81,11 @@
 - name: Prepare the isolated agents' egress
   ansible.builtin.import_playbook: agent-egress.yml
 
+- name: Configure the baseline of the agents, their web UI and the memory service
+  ansible.builtin.import_playbook: jacobpevans.platform.baseline
+  vars:
+    baseline_hosts: hermes_agent_group:hermes_ui_group:hindsight_group
+
 - name: Configure the agents and their web UI
   ansible.builtin.import_playbook: agents.yml
 

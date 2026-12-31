@@ -4,6 +4,10 @@
 # role defaults live in hindsight_docker/defaults; deployment inputs
 # and group-level reliability wiring live here.
 
+# The container's log lines go to the port of the service logs.
+syslog_forwarder_program_names:
+  - hindsight
+
 # Hindsight 1.1.0 configuration (accessed 2026-11-06):
 # https://hindsight.vectorize.io/1.1/developer/configuration
 # Auto-consolidation follows retain/delete/update; reconciliation recovers

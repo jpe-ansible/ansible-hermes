@@ -4,6 +4,11 @@
 systemd_restart_policy_services:
   - hermes-gateway
 
+# Include the Hermes gateway units in the guest metrics.
+node_exporter_extra_args:
+  - --collector.systemd
+  - '--collector.systemd.unit-include=hermes-.*[.]service'
+
 # --- Per-agent OpenBao view ---------------------------------------------------
 # This group serves EVERY agent identity (hermes_agent_id, defaulted in the role
 # and overridden per guest in host_vars), so a credential read here must resolve
