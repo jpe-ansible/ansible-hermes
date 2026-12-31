@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import ast
-from urllib.request import urlopen
+import subprocess
 
 import pytest
 import yaml
@@ -24,8 +24,9 @@ def _pinned_toolsets() -> set[str]:
     """Return every toolset of the Hermes release that the role pins, without the bundles made of other toolsets."""
     tag = f"v{_defaults()['hermes_agent_version']}"
     url = f"https://raw.githubusercontent.com/NousResearch/hermes-agent/{tag}/tools/toolsets.py"
-    with urlopen(url, timeout=20) as response:
-        module = ast.parse(response.read())
+    # curl waits and tries again when GitHub answers 429.
+    command = ["curl", "-fsS", "--retry", "5", "--retry-max-time", "120", "--max-time", "20", url]
+    module = ast.parse(subprocess.run(command, check=True, capture_output=True).stdout)
     table = next(
         node.value
         for node in module.body
