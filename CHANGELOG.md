@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.13.1](https://github.com/jpe-ansible/ansible-hermes/compare/v0.13.0...v0.13.1) (2026-12-31)
+
+
+### Bug Fixes
+
+* **agent-egress:** prepare the proxy for the plugin run ([#90](https://github.com/jpe-ansible/ansible-hermes/issues/90)) ([7e6ec26](https://github.com/jpe-ansible/ansible-hermes/commit/7e6ec26b81c00950f67212eaea0eac98299c9733))
+
 ## [0.13.0](https://github.com/jpe-ansible/ansible-hermes/compare/v0.12.1...v0.13.0) (2026-12-31)
 
 
