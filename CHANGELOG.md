@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.13.0](https://github.com/jpe-ansible/ansible-hermes/compare/v0.12.1...v0.13.0) (2026-12-31)
+
+
+### Features
+
+* add a hub agent without tools ([#63](https://github.com/jpe-ansible/ansible-hermes/issues/63)) ([bb1fc3a](https://github.com/jpe-ansible/ansible-hermes/commit/bb1fc3a591902aa3f97c3a20bf317af4de04a5b1))
+
+
+### Bug Fixes
+
+* **ansible:** read host facts in every run ([#87](https://github.com/jpe-ansible/ansible-hermes/issues/87)) ([1c8e6ac](https://github.com/jpe-ansible/ansible-hermes/commit/1c8e6ac9dbf32489fcd7926d07fd368e5ba23a4d))
+
 ## [0.12.1](https://github.com/jpe-ansible/ansible-hermes/compare/v0.12.0...v0.12.1) (2026-12-30)
 
 
