@@ -10,6 +10,7 @@ import os
 from pathlib import Path
 import subprocess
 
+import pytest
 import yaml
 from _collection_files import role_dir
 ROOT = Path(__file__).resolve().parents[2]
@@ -23,7 +24,8 @@ def _imports():
             and t['ansible.builtin.import_role'].get('tasks_from') in ('install', 'units')}
 
 
-def test_install_tag_reaches_the_egress_fact_task(tmp_path):
+@pytest.mark.parametrize('tag', ['hermes_runtime_install', 'hermes_patches'])
+def test_install_and_plugin_tags_reach_the_egress_fact_task(tmp_path, tag):
     prep = yaml.safe_load((ROOT / 'playbooks/agent-egress.yml').read_text())[0]
     install_tags = _imports()['install']['tags']
     install_tags = [install_tags] if isinstance(install_tags, str) else install_tags
@@ -35,7 +37,7 @@ def test_install_tag_reaches_the_egress_fact_task(tmp_path):
     env = dict(os.environ, ANSIBLE_LOCAL_TEMP=str(tmp_path / 'local'))
     listed = subprocess.run(
         ['ansible-playbook', str(ROOT / 'playbooks/agent-egress.yml'), '-i', str(inventory),
-         '--tags', 'hermes_runtime_install', '--list-tasks'],
+         '--tags', tag, '--list-tasks'],
         env=env, text=True, capture_output=True, check=False)
     assert listed.returncode == 0, listed.stdout + listed.stderr
     assert prep['tasks'][0]['name'] in listed.stdout
