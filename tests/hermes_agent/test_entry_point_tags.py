@@ -15,12 +15,14 @@ SITE_PLAYBOOK = PLAYBOOK.with_name("site.yml")
 
 
 def test_every_guest_group_gets_the_baseline_once() -> None:
-    groups = [
-        play["vars"]["baseline_hosts"].split(":")
-        for play in yaml.safe_load(SITE_PLAYBOOK.read_text())
-        if play.get("ansible.builtin.import_playbook") == "jacobpevans.platform.baseline"
-    ]
+    plays = yaml.safe_load(SITE_PLAYBOOK.read_text())
+    imports = [play.get("ansible.builtin.import_playbook") for play in plays]
+    baselines = [i for i, name in enumerate(imports) if name == "jacobpevans.platform.baseline"]
+    groups = [plays[i]["vars"]["baseline_hosts"].split(":") for i in baselines]
     assert groups == [["squid_group"], ["hermes_agent_group", "hermes_ui_group", "hindsight_group"]]
+    # The agents reach the baseline's addresses only after their egress is prepared.
+    assert imports[baselines[1] - 1:baselines[1] + 2:2] == ["agent-egress.yml", "agents.yml"]
+    assert "tags" not in plays[baselines[1]]
 
 
 def test_registry_loaders_carry_every_brain_assertion_tag() -> None:
