@@ -66,7 +66,8 @@ hermes_agent_pepper_homebox_server:
     - set_tags
     - inventory_stats
     - list_custom_fields
-# The isolated guest's proxy admits Homebox for that tool server.
+# The isolated guest's proxy admits Homebox for that tool server, and the tool gateway for her contacts.
 hermes_agent_isolated_install_egress_hosts: >-
   {{ hermes_agent_install_egress_hosts
-     + ([hermes_agent_homebox_host] if (hermes_agent_identity | default('hermes', true)) == 'pepper' else []) }}
+     + ([hermes_agent_homebox_host, 'mcp.' ~ lookup('env', 'PROXMOX_SUBDOMAIN')]
+        if (hermes_agent_identity | default('hermes', true)) == 'pepper' else []) }}

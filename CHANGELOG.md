@@ -1,5 +1,31 @@
 # Changelog
 
+## [0.13.0](https://github.com/jpe-ansible/ansible-hermes/compare/v0.12.1...v0.13.0) (2026-12-31)
+
+
+### Features
+
+* add a hub agent without tools ([#63](https://github.com/jpe-ansible/ansible-hermes/issues/63)) ([bb1fc3a](https://github.com/jpe-ansible/ansible-hermes/commit/bb1fc3a591902aa3f97c3a20bf317af4de04a5b1))
+
+
+### Bug Fixes
+
+* **ansible:** read host facts in every run ([#87](https://github.com/jpe-ansible/ansible-hermes/issues/87)) ([1c8e6ac](https://github.com/jpe-ansible/ansible-hermes/commit/1c8e6ac9dbf32489fcd7926d07fd368e5ba23a4d))
+
+## [0.12.1](https://github.com/jpe-ansible/ansible-hermes/compare/v0.12.0...v0.12.1) (2026-12-30)
+
+
+### Bug Fixes
+
+* **hermes:** run the repository crawl only where the inventory names it ([#80](https://github.com/jpe-ansible/ansible-hermes/issues/80)) ([f1f1e19](https://github.com/jpe-ansible/ansible-hermes/commit/f1f1e19d332f1726d88b87f673b252378d3b2174))
+
+## [0.12.0](https://github.com/jpe-ansible/ansible-hermes/compare/v0.11.2...v0.12.0) (2026-12-29)
+
+
+### Features
+
+* **hermes:** let Pepper reach the tool gateway ([#78](https://github.com/jpe-ansible/ansible-hermes/issues/78)) ([f1175a3](https://github.com/jpe-ansible/ansible-hermes/commit/f1175a342c4e446be6ba07527246b763b8c5496b))
+
 ## [0.11.2](https://github.com/jpe-ansible/ansible-hermes/compare/v0.11.1...v0.11.2) (2026-12-28)
 
 

@@ -16,7 +16,7 @@
     ansible_become: false
     agent_evals_mode: nightly
     # renovate: datasource=github-tags depName=jpe-ai-agents/ai-llm-prompts
-    agent_evals_prompts_version: v1.243.2
+    agent_evals_prompts_version: v1.260.0
     agent_evals_marker_dir: "{{ lookup('ansible.builtin.env', 'HOME') }}/.cache/agent-evals-nightly"
     _agent_evals_prompts_repo: https://github.com/jpe-ai-agents/ai-llm-prompts.git
     _agent_evals_secret_parts:
