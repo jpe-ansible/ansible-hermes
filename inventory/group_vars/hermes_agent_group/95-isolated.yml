@@ -13,6 +13,8 @@ hermes_agent_research_egress_hosts:
   - search.brave.com
   - en.wikipedia.org
   - grokipedia.com
+# The router serves its search tool to this identity's key.
+hermes_agent_web_search_via_router: "{{ (hermes_agent_identity | default('hermes', true)) == 'pepper' }}"
 hermes_agent_kanban_goal_mode: "{{ not (hermes_agent_isolated | bool) }}"
 hermes_agent_youtrack_mcp_enabled: >-
   {{ hermes_agent_isolated | bool and not (hermes_agent_research_enabled | bool) }}

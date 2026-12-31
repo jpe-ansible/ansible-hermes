@@ -29,6 +29,16 @@ def test_a_profile_exists_only_while_pepper_has_a_channel_for_it(identity, chann
     assert [row["name"] for row in rows] == expected
 
 
+@pytest.mark.parametrize(("identity", "extra"), [
+    ("pepper", ["homebox.example.test", "mcp.example.test"]), ("donna", [])])
+def test_only_peppers_proxy_admits_homebox_and_the_tool_gateway(identity, extra, monkeypatch):
+    monkeypatch.setenv("PROXMOX_SUBDOMAIN", "example.test")
+    values = {name: trust_as_template(VARS[name]) for name in ("hermes_agent_homebox_host",)}
+    values |= {"hermes_agent_identity": identity, "hermes_agent_install_egress_hosts": ["pypi.org"]}
+    source = trust_as_template(VARS["hermes_agent_isolated_install_egress_hosts"])
+    assert Templar(loader=DataLoader(), variables=values).template(source) == ["pypi.org", *extra]
+
+
 def test_the_homebox_tools_hold_no_delete_import_export_or_file_writer():
     tools = VARS["hermes_agent_pepper_homebox_server"]["tools"]
     risky = ("delete_", "import_", "export_", "get_attachment", "generate_", "qr")

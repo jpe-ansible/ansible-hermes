@@ -63,15 +63,9 @@ hermes_agent_github_route_private_enabled: >-
 hermes_agent_pr_reconcile_enabled: >-
   {{ hermes_agent_github_private_boundary | bool
      and hermes_agent_pr_review_ready | bool }}
-hermes_agent_repo_crawl_enabled: "{{ hermes_agent_pr_review_ready | bool }}"
 hermes_agent_repo_crawl_repos: >-
   {%- set ns = namespace(repos=[]) -%}
   {%- for repo in hermes_agent_github_guard_public_repos -%}
   {%- set ns.repos = ns.repos + [{'repo': repo, 'boundary': 'public'}] -%}
   {%- endfor -%}
-  {%- if hermes_agent_github_private_boundary | bool -%}
-  {%- for repo in hermes_agent_github_guard_private_repos -%}
-  {%- set ns.repos = ns.repos + [{'repo': repo, 'boundary': 'private'}] -%}
-  {%- endfor -%}
-  {%- endif -%}
   {{ ns.repos }}

@@ -1,5 +1,47 @@
 # Changelog
 
+## [0.12.1](https://github.com/jpe-ansible/ansible-hermes/compare/v0.12.0...v0.12.1) (2026-12-30)
+
+
+### Bug Fixes
+
+* **hermes:** run the repository crawl only where the inventory names it ([#80](https://github.com/jpe-ansible/ansible-hermes/issues/80)) ([f1f1e19](https://github.com/jpe-ansible/ansible-hermes/commit/f1f1e19d332f1726d88b87f673b252378d3b2174))
+
+## [0.12.0](https://github.com/jpe-ansible/ansible-hermes/compare/v0.11.2...v0.12.0) (2026-12-29)
+
+
+### Features
+
+* **hermes:** let Pepper reach the tool gateway ([#78](https://github.com/jpe-ansible/ansible-hermes/issues/78)) ([f1175a3](https://github.com/jpe-ansible/ansible-hermes/commit/f1175a342c4e446be6ba07527246b763b8c5496b))
+
+## [0.11.2](https://github.com/jpe-ansible/ansible-hermes/compare/v0.11.1...v0.11.2) (2026-12-28)
+
+
+### Bug Fixes
+
+* pin the released container collection again ([#70](https://github.com/jpe-ansible/ansible-hermes/issues/70)) ([677ce0a](https://github.com/jpe-ansible/ansible-hermes/commit/677ce0ac9ec5b9de3a53207e78138176ec1b67bb))
+
+## [0.11.1](https://github.com/jpe-ansible/ansible-hermes/compare/v0.11.0...v0.11.1) (2026-12-28)
+
+
+### Performance Improvements
+
+* send each module to a container in one call ([#68](https://github.com/jpe-ansible/ansible-hermes/issues/68)) ([5e92a97](https://github.com/jpe-ansible/ansible-hermes/commit/5e92a97d02fbda36c3ab73c7c7ca8f2d48604a16))
+
+## [0.11.0](https://github.com/jpe-ansible/ansible-hermes/compare/v0.10.0...v0.11.0) (2026-12-28)
+
+
+### Features
+
+* **hermes:** search the web through the router for Pepper ([#58](https://github.com/jpe-ansible/ansible-hermes/issues/58)) ([4e0e060](https://github.com/jpe-ansible/ansible-hermes/commit/4e0e060901b5f0628dc8f79dac0a82fe636f3445))
+
+## [0.10.0](https://github.com/jpe-ansible/ansible-hermes/compare/v0.9.3...v0.10.0) (2026-12-28)
+
+
+### Features
+
+* **hermes:** name the saved searches of the daily Splunk reviews ([#64](https://github.com/jpe-ansible/ansible-hermes/issues/64)) ([45268b2](https://github.com/jpe-ansible/ansible-hermes/commit/45268b2d16bb0efb5ba2a8ed0e754aa2642f28d6))
+
 ## [0.9.3](https://github.com/jpe-ansible/ansible-hermes/compare/v0.9.2...v0.9.3) (2026-12-27)
 
 

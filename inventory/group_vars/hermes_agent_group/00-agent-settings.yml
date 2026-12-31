@@ -109,6 +109,15 @@ hermes_agent_splunk_mcp_token: >-
       | default(lookup('env', 'SPLUNK_MCP_TOKEN'), true))
      if hermes_agent_splunk_access | bool else '' }}
 
+# Saved searches the daily Splunk reviews run by name. The app holds their time ranges and comparisons.
+hermes_agent_splunk_saved_search_app: splunk-homelab-alerts
+hermes_agent_splunk_security_searches:
+  - homelab_review_new_log_errors
+  - homelab_review_refused_logins
+  - homelab_review_firewall_drops
+hermes_agent_splunk_health_searches:
+  - homelab_review_index_volume
+
 # Context7 MCP key (current library docs on demand). Bao-first, env fallback.
 hermes_agent_context7_api_key: >-
   {{ (hermes_agent_mcp_bao.CONTEXT7_API_KEY

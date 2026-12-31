@@ -89,6 +89,13 @@ def lifecycle(tmp_path: Path):
     return run, inventory
 
 
+def test_bank_dr_runs_on_exactly_one_replica():
+    # The replicas share one database: a second run would race the export and its cleanup.
+    plays = yaml.safe_load((ROOT / "playbooks/hindsight.yml").read_text())
+    hosts = [play["hosts"] for play in plays if "logical DR (bank export" in play["name"]]
+    assert hosts == ["hindsight_group[0]"]
+
+
 def test_dr_tag_does_not_stop_backend_for_approved_enabled_service(lifecycle):
     run, _ = lifecycle
     result = run("--tags", "hindsight_bank_dr", "-e",
