@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.14.0](https://github.com/jpe-ansible/ansible-hermes/compare/v0.13.1...v0.14.0) (2026-12-31)
+
+
+### Features
+
+* **baseline:** cover every managed guest ([#84](https://github.com/jpe-ansible/ansible-hermes/issues/84)) ([2a6a27c](https://github.com/jpe-ansible/ansible-hermes/commit/2a6a27ce907044ec2e7c079b4d9945794eb9ee71))
+
 ## [0.13.1](https://github.com/jpe-ansible/ansible-hermes/compare/v0.13.0...v0.13.1) (2026-12-31)
 
 
