@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.15.0](https://github.com/jpe-ansible/ansible-hermes/compare/v0.14.0...v0.15.0) (2027-01-01)
+
+
+### Features
+
+* **hermes:** hand the coding repositories to the split job ([#98](https://github.com/jpe-ansible/ansible-hermes/issues/98)) ([7393330](https://github.com/jpe-ansible/ansible-hermes/commit/7393330c86d5ef675d67fd4af6b9d7a5d9f0f361))
+
+
+### Bug Fixes
+
+* **tests:** read every shared prompt in the prompt catalog ([#101](https://github.com/jpe-ansible/ansible-hermes/issues/101)) ([58f9878](https://github.com/jpe-ansible/ansible-hermes/commit/58f9878ff9b6de823ccd9de8fe4a982b9d8f60a4))
+
 ## [0.14.0](https://github.com/jpe-ansible/ansible-hermes/compare/v0.13.1...v0.14.0) (2026-12-31)
 
 
