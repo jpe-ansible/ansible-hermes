@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.15.4](https://github.com/jpe-ansible/ansible-hermes/compare/v0.15.3...v0.15.4) (2027-01-02)
+
+
+### Performance Improvements
+
+* **site:** read no secrets in a baseline-only run ([#111](https://github.com/jpe-ansible/ansible-hermes/issues/111)) ([b1ba007](https://github.com/jpe-ansible/ansible-hermes/commit/b1ba007262d5961b852a6003eddd0e64074a2d6c))
+
 ## [0.15.3](https://github.com/jpe-ansible/ansible-hermes/compare/v0.15.2...v0.15.3) (2027-01-02)
 
 
