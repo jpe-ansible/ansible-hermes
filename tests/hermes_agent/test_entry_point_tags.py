@@ -16,6 +16,13 @@ SITE_PLAYBOOK = PLAYBOOK.with_name("site.yml")
 
 def test_every_guest_group_gets_the_baseline_once() -> None:
     plays = yaml.safe_load(SITE_PLAYBOOK.read_text())
+    secrets = next(
+        play for play in plays if play.get("name") == "Pre-fetch resource-domain secrets from OpenBao"
+    )
+    guard = "ansible_run_tags | difference(['baseline']) | length > 0"
+    assert secrets["tasks"][0]["when"] == guard
+    assert guard in secrets["tasks"][1]["when"]
+    assert secrets["tasks"][2]["when"] == guard
     imports = [play.get("ansible.builtin.import_playbook") for play in plays]
     baselines = [i for i, name in enumerate(imports) if name == "jacobpevans.platform.baseline"]
     groups = [plays[i]["vars"]["baseline_hosts"].split(":") for i in baselines]
