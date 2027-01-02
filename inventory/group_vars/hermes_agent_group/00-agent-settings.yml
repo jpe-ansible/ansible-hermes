@@ -253,3 +253,5 @@ hermes_agent_profile_webhook_routes: >-
                  ~ 'assigned by {data.doer.username}.'}]
      if hermes_agent_id == 'hermes' and llm_router_hermes_vikunja_pm_key_enabled | default(false) | bool
         and hermes_agent_vikunja_task_webhook_secret | length > 0 else [] }}
+# The role keeps this job off by default; it runs on the Hermes identity only.
+hermes_agent_daily_innovation_enabled: true
