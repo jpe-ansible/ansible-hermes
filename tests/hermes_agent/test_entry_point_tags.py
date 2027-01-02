@@ -23,6 +23,10 @@ def test_every_guest_group_gets_the_baseline_once() -> None:
     assert secrets["tasks"][0]["when"] == guard
     assert guard in secrets["tasks"][1]["when"]
     assert secrets["tasks"][2]["when"] == guard
+    # The Hermes role's `always` tasks read the model registry, which this run does not load.
+    block = yaml.safe_load(PLAYBOOK.read_text())[0]["tasks"][0]["block"]
+    role = next(task for task in block if task.get("name") == "Include hermes_agent role")
+    assert role["when"].startswith(f"{guard} and (")
     imports = [play.get("ansible.builtin.import_playbook") for play in plays]
     baselines = [i for i, name in enumerate(imports) if name == "jacobpevans.platform.baseline"]
     groups = [plays[i]["vars"]["baseline_hosts"].split(":") for i in baselines]
