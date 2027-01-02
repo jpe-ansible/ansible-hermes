@@ -16,6 +16,7 @@
         and ansible_run_tags | default([]) | difference(['tags_required']) | sort == ['hermes_crons'])
   tasks:
     - name: Fetch each resource-domain's KV subtree via its own AppRole
+      when: ansible_run_tags | difference(['baseline']) | length > 0
       ansible.builtin.include_role:
         name: dryvist.homelab.openbao_secrets
       vars:
@@ -32,6 +33,7 @@
     - name: Reconcile the generated local-llm secrets before secret consumption
       run_once: true
       when:
+        - ansible_run_tags | difference(['baseline']) | length > 0
         - openbao_secrets_active
         - >-
           'local-llm' in
@@ -50,6 +52,7 @@
     # (BAO_ADDR or its creds unset) is simply absent from the dict, so
     # `default({})` covers it the same as a host outside this play.
     - name: Publish each domain's merged secrets to every host in this play
+      when: ansible_run_tags | difference(['baseline']) | length > 0
       ansible.builtin.set_fact:
         bao_local_llm_secrets: "{{ openbao_secrets_by_domain['local-llm'] | default({}) }}"
         bao_apps_secrets: "{{ openbao_secrets_by_domain['apps'] | default({}) }}"
