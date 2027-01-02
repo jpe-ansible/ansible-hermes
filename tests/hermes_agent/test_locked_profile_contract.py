@@ -27,7 +27,7 @@ def test_locked_profile_inventory_gates_match_enabled_set(profile: dict) -> None
     if profile["soul_standalone_file"].endswith(".soul.md"):
         # The prompt pack owns these souls and their tests; a variant uses its agent's soul.
         agent = re.sub(
-            r"^(vikunja-(?:clerk|triage|nightly|windows)|slack-clerk)-.*",
+            r"^(vikunja-(?:clerk|triage|nightly|windows))-.*",
             r"\1",
             name,
         )
