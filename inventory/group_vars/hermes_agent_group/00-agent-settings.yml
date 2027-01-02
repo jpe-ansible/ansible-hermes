@@ -188,12 +188,12 @@ hermes_agent_zammad_api_token: >-
   {{ (hermes_agent_mcp_bao.ZAMMAD_MCP_TOKEN
      | default(lookup('env', 'ZAMMAD_API_TOKEN'), true)) if not (hermes_agent_isolated | bool) else '' }}
 
-# The repositories the coding agents may change: every area of the work loop's data file (ansible-automation), and
-# the allowlist that OpenHands shares (ansible-agents).
+# Split and intake jobs: the work loop's areas, two repositories outside them, OpenHands' allowlist.
 hermes_agent_coding_repositories: >-
   {{ ((lookup('ansible.builtin.url', 'https://raw.githubusercontent.com/jpe-ansible/ansible-automation/v0'
               ~ '/inventory/group_vars/docker_ai_group.yml', split_lines=False)
        | from_yaml).hatchet_docker_work_loop_areas.values() | map(attribute='repositories') | flatten
+      + ['jpe-ai-agents/ai-llm-prompts', 'jpe-ansible/ansible-productivity']
       + lookup('env', 'OPENHANDS_VIKUNJA_TASK_REPO_ALLOWLIST') | regex_findall('[^,\s]+'))
      | unique | join(', ') }}
 
