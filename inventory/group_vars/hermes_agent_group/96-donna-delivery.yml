@@ -31,6 +31,3 @@ hermes_agent_slack_status_channel: >-
       | default(lookup('env', 'SLACK_HERMES_STATUS_CHANNEL'), true)
       | default('', true) | trim)
      if (hermes_agent_identity | default('hermes', true)) == 'hermes' else '' }}
-hermes_agent_slack_nightly_deliver: >-
-  {{ ('slack:' ~ hermes_agent_slack_status_channel)
-     if hermes_agent_slack_status_channel | length > 0 else 'local' }}
