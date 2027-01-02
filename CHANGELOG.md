@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.15.3](https://github.com/jpe-ansible/ansible-hermes/compare/v0.15.2...v0.15.3) (2027-01-02)
+
+
+### Bug Fixes
+
+* **hermes:** give the agents every area's repositories ([#108](https://github.com/jpe-ansible/ansible-hermes/issues/108)) ([d83048c](https://github.com/jpe-ansible/ansible-hermes/commit/d83048c3933e3f656ea84f32c818fcab4d603a0d))
+
 ## [0.15.2](https://github.com/jpe-ansible/ansible-hermes/compare/v0.15.1...v0.15.2) (2027-01-02)
 
 
