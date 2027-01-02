@@ -81,9 +81,11 @@
         - name: Include hermes_agent role
           ansible.builtin.import_role:
             name: jacobpevans.hermes.hermes_agent
+          # The role's `always` tasks read the model registry, which a baseline-only run does not load.
           when: >-
-            hermes_agent_identity | default('') != 'pepper'
-            or openbao_secrets_agent_runtime_selected | bool
+            ansible_run_tags | difference(['baseline']) | length > 0
+            and (hermes_agent_identity | default('') != 'pepper'
+            or openbao_secrets_agent_runtime_selected | bool)
         # Minutes-level MCP-fabric / LLM-front-door outage detection with Slack
         # transition alerts — runs here so probes traverse exactly Hermes' path.
         # `tags` selects the include itself and `apply` carries the tag into
