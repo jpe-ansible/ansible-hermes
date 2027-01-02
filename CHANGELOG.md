@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.15.1](https://github.com/jpe-ansible/ansible-hermes/compare/v0.15.0...v0.15.1) (2027-01-02)
+
+
+### Bug Fixes
+
+* **hermes:** run the daily innovation job ([#102](https://github.com/jpe-ansible/ansible-hermes/issues/102)) ([313b81e](https://github.com/jpe-ansible/ansible-hermes/commit/313b81e9b1c10b52f360bd8412ba2ed0cca3c75b))
+
 ## [0.15.0](https://github.com/jpe-ansible/ansible-hermes/compare/v0.14.0...v0.15.0) (2027-01-01)
 
 
