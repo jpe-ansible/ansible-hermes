@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.15.2](https://github.com/jpe-ansible/ansible-hermes/compare/v0.15.1...v0.15.2) (2027-01-02)
+
+
+### Bug Fixes
+
+* **hermes:** read the reader domains from the app login rows ([#106](https://github.com/jpe-ansible/ansible-hermes/issues/106)) ([7daa4ca](https://github.com/jpe-ansible/ansible-hermes/commit/7daa4cadbc85cbe5fbd10b1d4964811975233685))
+
 ## [0.15.1](https://github.com/jpe-ansible/ansible-hermes/compare/v0.15.0...v0.15.1) (2027-01-02)
 
 
